@@ -1,9 +1,9 @@
 /* ====================================================================
-   Just do - Service Worker (v1.0.2)
+   Just do - Service Worker (v1.1.0)
    Réseau d'abord : on demande toujours le fichier au serveur,
    la copie du cache ne sert que hors ligne.
    ==================================================================== */
-const CACHE_NAME = 'justdo-cache-v1.0.2-r3';
+const CACHE_NAME = 'justdo-cache-v1.1.0-r1';
 const ASSETS = [
   './',
   './index.html',
@@ -12,16 +12,23 @@ const ASSETS = [
   './rangs.css',
   './compte.css',
   './planning.css',
+  './accueil.css',
+  './maj.css',
+  './anim.css',
+  './fx.css',
   './app.js',
   './pomodoro.js',
   './methodes.js',
   './rangs.js',
   './compte.js',
   './planning.js',
+  './accueil.js',
+  './maj.js',
+  './mobile.js',
+  './fx.js',
   './logo-square.png',
   './manifest.json'
 ];
-
 
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -30,7 +37,6 @@ self.addEventListener('install', e => {
   );
 });
 
-
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys().then(keys => Promise.all(
@@ -38,7 +44,6 @@ self.addEventListener('activate', e => {
     )).then(() => self.clients.claim())
   );
 });
-
 
 self.addEventListener('fetch', e => {
   const req = e.request;
@@ -57,3 +62,5 @@ self.addEventListener('fetch', e => {
       .catch(() => caches.match(req, { ignoreSearch: true }))
   );
 });
+
+/* fin de sw.js */

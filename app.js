@@ -1,8 +1,5 @@
 'use strict';
 
-
-
-
 /* ===== Utilitaires ===== */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) =>
@@ -43,8 +40,9 @@ function fmtH(v) {
   return m ? `${h} h ${pad(m)}` : `${h} h`;
 }
 
-
-
+/* ===== Lien du serveur Discord ===== */
+const DISCORD_URL = 'https://discord.gg/Gderw6Pk76';
+window.JUSTDO_DISCORD_URL = DISCORD_URL;
 
 /* ===== Mode Performance & Icône Opaque (Android / iOS) ===== */
 const KPERF = 'justdo-perf';
@@ -56,9 +54,6 @@ function applyPerfMode(on) {
 }
 applyPerfMode(perfMode);
 
-
-
-
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
@@ -66,9 +61,6 @@ window.addEventListener('beforeinstallprompt', e => {
   const btn = $('#st-install-android');
   if (btn) btn.classList.remove('hidden');
 });
-
-
-
 
 function initSolidAppIcon() {
   const img = new Image();
@@ -91,11 +83,13 @@ function initSolidAppIcon() {
   img.src = 'logo-square.png';
 }
 
-
-
-
 /* ===== Icônes vectorielles du tiroir ===== */
 const NAV_ICO = {
+  home: '<path d="M3 11l9-8 9 8"/>' +
+    '<path d="M5 10v10h5v-6h4v6h5V10"/>',
+  discord: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 ' +
+    '8 0 1 1 21 12z"/>' +
+    '<path d="M9 11h.01M15 11h.01"/>',
   rank: '<path d="M12 3l8 5v8l-8 5-8-5V8z"/>' +
     '<path d="M12 8l4 2.5v5L12 18l-4-2.5v-5z"/>',
   sleep: '<path d="M21 12.8A9 9 0 1 1 11.2 3 ' +
@@ -140,9 +134,6 @@ const navBtnHTML = (v, label) => {
     `<span class="nav-tx">${escHTML(label)}</span>`;
 };
 
-
-
-
 /* ===== Textes FR / EN ===== */
 const I18N = {
   fr: {
@@ -151,6 +142,7 @@ const I18N = {
     study: 'Méthodes de révision',
     plan: 'Planifier la discipline',
     settings: 'Paramètres',
+    home: 'Accueil',
     soon: 'Bientôt', day: 'Jour',
     fab: "+ Aujourd'hui", p3: '3 mois', p6: '6 mois',
     p12: '1 an', all: 'Tout',
@@ -166,6 +158,7 @@ const I18N = {
       'que tu as révisé (la mémoire se fixe pendant le ' +
       'sommeil). À ton âge, viser 8 à 10 h par nuit est ' +
       "recommandé. Ce n'est pas un avis médical.",
+    tabHome: 'Accueil',
     tabHabit: 'Suivi', tabPomo: 'Pomodoro',
     tabMeth: 'Méthodes', tabMenu: 'Menu',
     trkNew: '+ Nouveau tableau', trkSoon: 'Bientôt plus',
@@ -199,6 +192,11 @@ const I18N = {
       'maximale sur mobile et ordinateur.',
     perfOn: 'Activé',
     perfOff: 'Désactivé',
+    dcTitle: 'Communauté Discord',
+    dcDesc:
+      'Rejoins le serveur pour partager ta progression et ' +
+      'poser tes questions. Tu y viens quand tu veux.',
+    dcBtn: 'Rejoindre le Discord',
     andTag: 'Android · Chrome / Brave',
     andTitle: "Installer l'application sur Android",
     andS1:
@@ -231,6 +229,7 @@ const I18N = {
     study: 'Study methods',
     plan: 'Plan Discipline',
     settings: 'Settings',
+    home: 'Home',
     soon: 'Soon', day: 'Day',
     fab: '+ Today', p3: '3 months', p6: '6 months',
     p12: '1 year', all: 'All',
@@ -246,6 +245,7 @@ const I18N = {
       '(memory is consolidated during sleep). At your age, ' +
       '8 to 10 hours a night is recommended. ' +
       'This is not medical advice.',
+    tabHome: 'Home',
     tabHabit: 'Track', tabPomo: 'Pomodoro',
     tabMeth: 'Methods', tabMenu: 'Menu',
     trkNew: '+ New tracker', trkSoon: 'More soon',
@@ -279,6 +279,11 @@ const I18N = {
       'across the entire app.',
     perfOn: 'Enabled',
     perfOff: 'Disabled',
+    dcTitle: 'Discord community',
+    dcDesc:
+      'Join the server to share your progress and ask your ' +
+      'questions. Come by whenever you like.',
+    dcBtn: 'Join the Discord',
     andTag: 'Android · Chrome / Brave',
     andTitle: 'Install the app on Android',
     andS1:
@@ -314,9 +319,6 @@ const locale = () => (lang === 'fr' ? 'fr-FR' : 'en-GB');
 const longDate = d => d.toLocaleDateString(locale(), {
   weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
 });
-
-
-
 
 /* ===== Configuration des tableaux ===== */
 const TRACKERS = {
@@ -379,9 +381,6 @@ const valueText = (tr, r) => {
   return fmtH(r.value);
 };
 
-
-
-
 /* ===== Configuration personnelle (justdo-cfg) ===== */
 const KCFG = 'justdo-cfg';
 const PAL = [
@@ -398,9 +397,6 @@ const safeColor = c =>
 let cfg = null;
 const saveCfg = () => store.set(KCFG, cfg);
 
-
-
-
 function defaultSessions() {
   const fr = lang === 'fr';
   return [
@@ -411,9 +407,6 @@ function defaultSessions() {
     ['other', fr ? 'Autre' : 'Other', '#b07cff']
   ].map(([id, name, color]) => ({ id, name, color }));
 }
-
-
-
 
 function loadCfg() {
   let c = store.get(KCFG, null);
@@ -454,16 +447,10 @@ function loadCfg() {
   syncTrackers();
 }
 
-
-
-
 const sessionColor = id => {
   const s = cfg.sessions.find(x => x.id === id);
   return s ? s.color : null;
 };
-
-
-
 
 /* Met TRACKERS à jour d'après la config */
 function syncTrackers() {
@@ -498,15 +485,9 @@ function syncTrackers() {
   }
 }
 
-
-
-
 /* ===== État ===== */
 let lang = localStorage.getItem('justdo-lang');
 if (lang !== 'fr' && lang !== 'en') lang = null;
-
-
-
 
 let data = store.get('justdo-data', {});
 ['sleep', 'gym', 'prod'].forEach(k => {
@@ -514,14 +495,8 @@ let data = store.get('justdo-data', {});
 });
 const saveData = () => store.set('justdo-data', data);
 
-
-
-
 const small = () =>
   !!(window.matchMedia && matchMedia('(max-width: 700px)').matches);
-
-
-
 
 let start = null, visits = null;
 let cur = 'sleep', page = 0, filter = 'all';
@@ -529,16 +504,10 @@ let periodW = small() ? 13 : 26;
 let editDate = null, entryVal = 0, entryCat = null;
 let pulseKey = null, animHeat = false, lastHabit = 'sleep';
 
-
-
-
 const KLAST = 'justdo-last-view';
 const TABSEL = '#tabbar [data-go]';
 
-
-
-
-/* ===== Vue Paramètres (Mode Performance + Tutos Android/iOS) ===== */
+/* ===== Vue Paramètres (Performance, Discord, Tutos) ===== */
 function renderSettings() {
   const box = $('#settings-view');
   if (!box) return;
@@ -556,6 +525,17 @@ function renderSettings() {
     `class="st-toggle-btn${on ? ' is-on' : ''}">` +
     `${escHTML(on ? t('perfOn') : t('perfOff'))}` +
     '</button>' +
+    '</div>' +
+    '</div>' +
+    '<div class="st-card">' +
+    '<div class="st-perf-row">' +
+    '<div>' +
+    `<div class="st-title">${escHTML(t('dcTitle'))}</div>` +
+    `<p class="st-desc">${escHTML(t('dcDesc'))}</p>` +
+    '</div>' +
+    '<button type="button" id="st-discord" ' +
+    'class="primary st-install-btn">' +
+    `${escHTML(t('dcBtn'))}</button>` +
     '</div>' +
     '</div>' +
     '<div class="st-grid">' +
@@ -593,12 +573,17 @@ function renderSettings() {
     '</div>' +
     '</div>';
 
-
   const pBtn = $('#st-perf-btn', box);
   if (pBtn) {
     pBtn.onclick = () => {
       applyPerfMode(!perfMode);
       renderSettings();
+    };
+  }
+  const dBtn = $('#st-discord', box);
+  if (dBtn) {
+    dBtn.onclick = () => {
+      window.open(DISCORD_URL, '_blank', 'noopener');
     };
   }
   const iBtn = $('#st-install-android', box);
@@ -612,9 +597,6 @@ function renderSettings() {
     };
   }
 }
-
-
-
 
 /* Pages hors tableaux */
 const BUILTIN = {
@@ -639,15 +621,9 @@ const extras = () =>
 const isView = v =>
   typeof v === 'string' && (!!TRACKERS[v] || !!extras()[v]);
 
-
-
-
 const todayIdx = () => diffDays(today0(), start);
 const defaultPage = () =>
   Math.max(0, Math.floor(todayIdx() / (periodW * 7)));
-
-
-
 
 /* ===== Démarrage ===== */
 function startApp() {
@@ -655,14 +631,8 @@ function startApp() {
   $('#app').classList.remove('hidden');
   document.documentElement.lang = lang;
 
-
-
-
   initSolidAppIcon();
   loadCfg();
-
-
-
 
   let s = (localStorage.getItem('justdo-start') || '')
     .replace(/"/g, '');
@@ -671,9 +641,6 @@ function startApp() {
     localStorage.setItem('justdo-start', s);
   }
   start = parseISO(s);
-
-
-
 
   const ti = iso(today0());
   let firstToday = false;
@@ -688,26 +655,19 @@ function startApp() {
   }
   store.set('justdo-visits', visits);
 
-
-
-
   applyStatic();
   tickRing();
   setInterval(tickRing, 60000);
 
-
-
-
   let v = 'sleep';
-  if (!firstToday) {
+  if (isView('home')) {
+    v = 'home';
+  } else if (!firstToday) {
     const saved = store.get(KLAST, 'sleep');
     if (isView(saved)) v = saved;
   }
   setView(v);
 }
-
-
-
 
 /* Anneau autour du badge : part de la journée écoulée */
 function tickRing() {
@@ -716,10 +676,8 @@ function tickRing() {
   $('#day-badge').style.setProperty('--p', p.toFixed(1));
 }
 
-
-
-
 function navLabel(v) {
+  if (v === 'home') return t('home');
   if (v === 'pomo') return 'Pomodoro';
   if (v === 'meth') return t('study');
   if (v === 'plan') return t('plan');
@@ -728,9 +686,6 @@ function navLabel(v) {
   const ex = extras()[v];
   return ex ? ex.title() : v;
 }
-
-
-
 
 function applyStatic() {
   $$('[data-t]').forEach(e => {
@@ -742,12 +697,11 @@ function applyStatic() {
   });
   const tabMethSvg = $('#tabbar [data-go="meth"] svg');
   if (tabMethSvg) tabMethSvg.innerHTML = NAV_ICO.meth;
+  const tabHomeSvg = $('#tabbar [data-go="home"] svg');
+  if (tabHomeSvg) tabHomeSvg.innerHTML = NAV_ICO.home;
   $('#day-badge').textContent = `${t('day')} ${visits.count}`;
   renderCustomNav();
 }
-
-
-
 
 /* Entrée du tableau perso dans le tiroir + bouton d'ajout */
 function renderCustomNav() {
@@ -765,9 +719,6 @@ function renderCustomNav() {
   add.textContent = c ? t('trkSoon') : t('trkNew');
   add.disabled = !!c;
 }
-
-
-
 
 /* ===== Navigation ===== */
 const openDrawer = () => {
@@ -796,9 +747,6 @@ $('#trk-add').onclick = () => {
   openCustom(true);
 };
 
-
-
-
 /* Barre du bas (mobile) */
 function goTab(g) {
   if (g === 'menu') { openDrawer(); return; }
@@ -812,20 +760,15 @@ $$(TABSEL).forEach(b => {
   b.onclick = () => goTab(b.dataset.go);
 });
 
-
-
-
 function openGroupOf(v) {
   const b = $(`.nav-item[data-view="${v}"]`);
   const g = b && b.closest('.grp');
   if (g) g.classList.add('open');
 }
 
-
-
-
 /* Halo d'ambiance dynamique selon la page */
 const AMB = {
+  home: 'rgba(154, 164, 255, .16)',
   sleep: 'rgba(120, 145, 255, .16)',
   gym: 'rgba(255, 107, 107, .14)',
   prod: 'rgba(45, 212, 123, .14)',
@@ -835,9 +778,6 @@ const AMB = {
   settings: 'rgba(154, 164, 255, .15)',
   rank: 'rgba(255, 212, 121, .15)'
 };
-
-
-
 
 let viewRAF = 0;
 function setView(v) {
@@ -867,7 +807,6 @@ function setView(v) {
   $('#fab').classList.toggle('hidden', !!ex);
   window.scrollTo({ top: 0, behavior: 'instant' });
 
-
   const runView = () => {
     if (ex) {
       $('#page-title').textContent = ex.title();
@@ -886,7 +825,6 @@ function setView(v) {
     }
   };
 
-
   if (viewRAF) cancelAnimationFrame(viewRAF);
   if (wasOpen) {
     viewRAF = requestAnimationFrame(() => {
@@ -897,9 +835,6 @@ function setView(v) {
     runView();
   }
 }
-
-
-
 
 /* ===== Rendu du tableau ===== */
 function renderTracker() {
@@ -914,9 +849,6 @@ function renderTracker() {
     pulseKey = null;
   }
 }
-
-
-
 
 function renderToolbar() {
   $('#period').innerHTML = [13, 26, 52].map((w, i) => {
@@ -952,18 +884,12 @@ $('#next').onclick = () => {
   }
 };
 
-
-
-
 function chipHTML(attr, id, label, on, color) {
   const dot = color
     ? `<i class="cd" style="--cc:${color}"></i>` : '';
   return `<button class="chip${on ? ' on' : ''}" ` +
     `${attr}="${id}">${dot}${escHTML(label)}</button>`;
 }
-
-
-
 
 function renderFilters() {
   const tr = TRACKERS[cur];
@@ -1000,9 +926,6 @@ $('#filters').onclick = e => {
   renderStats();
   renderHeat();
 };
-
-
-
 
 function renderStats() {
   const tr = TRACKERS[cur], rec = data[cur];
@@ -1065,9 +988,6 @@ function countUp(el, to, f) {
   })(t0);
 }
 
-
-
-
 /* Classe et style d'une case remplie */
 function cellOf(tr, rc) {
   if (tr.kind === 'hours') return ['c-' + tr.rate(rc.value), ''];
@@ -1078,9 +998,6 @@ function cellOf(tr, rc) {
   return ['c-s dot', `--cc:${safeColor(tr.color)};`];
 }
 
-
-
-
 function renderHeat() {
   const W = periodW, base = page * W * 7;
   const ti = todayIdx(), sd = start.getDay();
@@ -1088,9 +1005,6 @@ function renderHeat() {
   const en = animHeat ? ' enter' : '';
   animHeat = false;
   let h = '', lastM = -1, lastCol = -10;
-
-
-
 
   for (let c = 0; c < W; c++) {
     const d0 = addDays(start, base + c * 7);
@@ -1143,9 +1057,6 @@ function renderHeat() {
   if (en) scrollToday();
 }
 
-
-
-
 /* Sur petit écran, centre la case d'aujourd'hui si ça défile */
 function scrollToday() {
   const c = $('#heat .cell.today'), box = $('#heat');
@@ -1154,9 +1065,6 @@ function scrollToday() {
     box.getBoundingClientRect().left;
   box.scrollLeft += dx - box.clientWidth / 2;
 }
-
-
-
 
 function legendItems(tr) {
   if (cur === 'gym') {
@@ -1180,9 +1088,6 @@ function legendItems(tr) {
   }));
 }
 
-
-
-
 function renderLegend() {
   const tr = TRACKERS[cur];
   let h = legendItems(tr).map(o =>
@@ -1202,9 +1107,6 @@ $('#legend').onclick = e => {
     $('#info').classList.toggle('hidden');
   }
 };
-
-
-
 
 /* ===== Info-bulle ===== */
 const tip = $('#tip');
@@ -1232,9 +1134,6 @@ $('#heat').addEventListener('click', e => {
     openEntry(c.dataset.k);
   }
 });
-
-
-
 
 /* ===== Fiche de saisie ===== */
 function ensurePresets() {
@@ -1338,24 +1237,15 @@ $('#entry-dlg').addEventListener('click', e => {
   if (e.target === e.currentTarget) e.currentTarget.close();
 });
 
-
-
-
 /* ===== Fenêtres de réglage (séances, tableau perso) ===== */
 let dlg = null, cfgMode = '';
 let draft = [];
 let cu = null, cuNew = false, cuSure = false;
 
-
-
-
 const palHTML = sel => PAL.map(c =>
   `<button type="button" class="pal-sw${c === sel ? ' on' : ''}" ` +
   `data-col="${c}" style="--cc:${c}" aria-label="${c}"></button>`
 ).join('');
-
-
-
 
 function getDlg() {
   if (!dlg) {
@@ -1370,9 +1260,6 @@ function getDlg() {
   return dlg;
 }
 
-
-
-
 function actionsHTML(okLabel) {
   return '<div class="dlg-actions">' +
     '<button type="button" class="ghost" data-act="cancel">' +
@@ -1380,9 +1267,6 @@ function actionsHTML(okLabel) {
     '<button type="button" class="primary" data-act="save">' +
     `${escHTML(okLabel)}</button></div>`;
 }
-
-
-
 
 function onCfgClick(e) {
   if (e.target === dlg) { dlg.close(); return; }
@@ -1393,9 +1277,6 @@ function onCfgClick(e) {
   if (cfgMode === 'sessions') sessClick(b);
   else customClick(b);
 }
-
-
-
 
 function onCfgInput(e) {
   const inp = e.target;
@@ -1408,9 +1289,6 @@ function onCfgInput(e) {
   }
 }
 
-
-
-
 /* --- Séances de sport --- */
 function openSessions() {
   const d = getDlg();
@@ -1421,9 +1299,6 @@ function openSessions() {
   drawSessions();
   d.showModal();
 }
-
-
-
 
 function drawSessions() {
   const rows = draft.map((s, i) =>
@@ -1445,9 +1320,6 @@ function drawSessions() {
     `<p class="cfg-hint">${escHTML(t('sessHint'))}</p>` +
     actionsHTML(t('save'));
 }
-
-
-
 
 function sessClick(b) {
   const row = b.closest('.cfg-row');
@@ -1489,9 +1361,6 @@ function sessClick(b) {
   }
 }
 
-
-
-
 /* --- Tableau perso --- */
 function openCustom(isNew) {
   const d = getDlg();
@@ -1505,9 +1374,6 @@ function openCustom(isNew) {
   drawCustom();
   d.showModal();
 }
-
-
-
 
 function drawCustom() {
   const hours = cu.type === 'hours';
@@ -1546,9 +1412,6 @@ function drawCustom() {
     `${escHTML(t(hours ? 'hintHours' : 'hintYes'))}</p>` +
     del + actionsHTML(t(cuNew ? 'create' : 'save'));
 }
-
-
-
 
 function customClick(b) {
   const a = b.dataset.act;
@@ -1594,9 +1457,6 @@ function customClick(b) {
   }
 }
 
-
-
-
 /* ===== Effet de vague au clic ===== */
 const RIPPLE =
   '.primary, .ghost, .nav-item, .nav-add, .chip, .fab, .step, ' +
@@ -1618,8 +1478,20 @@ document.addEventListener('pointerdown', e => {
   setTimeout(() => s.remove(), 650);
 });
 
-
-
+/* ===== Interface pour les écrans ajoutés (accueil) ===== */
+window.justdoApp = {
+  lang: () => lang,
+  label: v => navLabel(v),
+  icon: v => NAV_ICO[v] || NAV_ICO.custom,
+  custom: () => (cfg && cfg.custom ? Object.assign({}, cfg.custom)
+    : null),
+  newTracker: () => {
+    if (cfg && cfg.custom) return;
+    closeDrawer();
+    openCustom(true);
+  },
+  discordUrl: () => DISCORD_URL
+};
 
 /* ===== Langue + fonctions console ===== */
 $$('#lang-screen [data-lang]').forEach(b => {
@@ -1629,9 +1501,6 @@ $$('#lang-screen [data-lang]').forEach(b => {
     startApp();
   };
 });
-
-
-
 
 window.resetAll = function () {
   Object.keys(localStorage)
@@ -1672,9 +1541,6 @@ window.setDay = function (n = 5) {
     { count: n, last: iso(addDays(today0(), -1)) });
   location.reload();
 };
-
-
-
 
 /* ===== Lancement ===== */
 function boot() {
