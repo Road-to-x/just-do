@@ -285,7 +285,10 @@
     var base = prodPts + sleepPts + gymPts + pomoPts;
     var total = Math.round(base * mult);
 
-    localStorage.setItem(K_PTS, String(total));
+    /* N'ecrit sur le disque que si le total a change */
+    if (localStorage.getItem(K_PTS) !== String(total)) {
+      localStorage.setItem(K_PTS, String(total));
+    }
 
     var calcId = 0;
     for (var r = 0; r < RANKS.length; r++) {
@@ -704,17 +707,55 @@
       '</div>';
   }
 
+  /* Cles lues par computeStats : si aucune ne change (et que le jour
+     ne change pas), le calcul et le rendu de la puce sont inutiles. */
+  var SIG_KEYS = [
+    "justdo-data", "justdo-state", "justdo-prod", "justdo-productivity",
+    "justdo-sleep", "justdo-gym", "justdo-workout",
+    K_POMO, K_POMO2, K_MAX, "justdo-lang"
+  ];
+  var lastSig = null;
+  var lastChipColor = "";
+  var lastChipHtml = "";
+
+  function readSig() {
+    var sig = [fmtDate(new Date())];
+    for (var i = 0; i < SIG_KEYS.length; i++) {
+      sig.push(localStorage.getItem(SIG_KEYS[i]));
+    }
+    return sig;
+  }
+
+  function sameSig(a, b) {
+    if (!a || !b || a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] !== b[i]) return false;
+    }
+    return true;
+  }
+
   function updateTopChip() {
+    if (document.hidden) return;
+    var sig = readSig();
+    if (sameSig(sig, lastSig)) return;
+    lastSig = sig;
     var st = computeStats();
     var l = getLang();
     var rName = l === "en" ? st.rank.en : st.rank.fr;
     var chip = document.getElementById("rk-chip");
     if (chip) {
-      chip.style.setProperty("--rc", st.rank.color);
-      chip.innerHTML =
+      if (lastChipColor !== st.rank.color) {
+        lastChipColor = st.rank.color;
+        chip.style.setProperty("--rc", st.rank.color);
+      }
+      var html =
         '<span class="rk-dot"></span>' +
         '<span class="rk-chip-n">' + rName + '</span>' +
         '<span class="rk-chip-p">' + st.points + ' pts</span>';
+      if (html !== lastChipHtml || !chip.firstChild) {
+        lastChipHtml = html;
+        chip.innerHTML = html;
+      }
     }
   }
 
@@ -880,6 +921,9 @@
     }
 
     window.addEventListener("storage", updateTopChip);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) updateTopChip();
+    });
     setInterval(updateTopChip, 4000);
     updateTopChip();
   }
