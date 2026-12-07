@@ -238,6 +238,10 @@
   let cachedCols = null;
   let cachedTabs = null;
   let deckRaf = 0;
+  /* Cle du dernier tableau construit : meme jour et meme vue = inutile
+     de tout reconstruire a la reouverture de la page */
+  let bdBuiltKey = '';
+  const bdBuildKey = () => dkey(new Date()) + '|' + state.viewMode;
 
 
 
@@ -706,6 +710,7 @@
   }
 
   function renderWizard(root, anim) {
+    bdBuiltKey = '';
     root.classList.toggle('pl-enter', !!anim);
     const cfg = state.config;
     const names = daysList();
@@ -1256,9 +1261,13 @@
     }
   }
 
+  /* Page visible ? (sans offsetParent, qui force une mise en page) */
+  const bdVisible = (root) => !document.hidden &&
+    !root.classList.contains('hidden') && root.style.display !== 'none';
+
   function bdTickNow() {
     const root = bdRoot();
-    if (!root || state.mode !== 'board' || !root.offsetParent) return;
+    if (!root || state.mode !== 'board' || !bdVisible(root)) return;
     if (state.editing) return;
     const c = getTodayIdx();
     const sel = '[data-day-col="' + c + '"],[data-week-col="' + c + '"]';
@@ -1610,6 +1619,7 @@
     }
     updatePill(root);
     if (state.editing) openModalOnly(root);
+    bdBuiltKey = bdBuildKey();
     requestAnimationFrame(() => bdScrollNow(root, false));
     if (anim) {
       setTimeout(() => {
@@ -1961,6 +1971,14 @@
     bdLast = Date.now();
     const r = bdRoot();
     if (r) r.style.display = '';
+    if (r && state.mode === 'board' && state.schedule && !state.editing &&
+        bdBuiltKey === bdBuildKey() && r.querySelector('#pl-board')) {
+      /* deja construit aujourd'hui : on met juste a jour le jour courant */
+      bdTickNow();
+      updatePill(r);
+      requestAnimationFrame(() => bdScrollNow(r, false));
+      return;
+    }
     render();
   }
 
