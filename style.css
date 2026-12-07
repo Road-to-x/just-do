@@ -53,10 +53,7 @@ radial-gradient(640px 420px at 4% 106%,
 rgba(154, 164, 255, .05), transparent 68%);
 transform: translateZ(0);
 }
-@keyframes glow {
-from { opacity: .68; transform: scale(1); }
-to { opacity: 1; transform: scale(1.06); }
-}
+
 button {
 font: inherit;
 color: inherit;
@@ -182,11 +179,7 @@ width: 44px;
 height: 44px;
 box-shadow: 0 0 24px -4px rgba(154, 164, 255, .35);
 }
-.logo-sm {
-width: 40px;
-height: 40px;
-box-shadow: 0 0 22px -6px rgba(154, 164, 255, .4);
-}
+
 @keyframes float {
 0%, 100% { transform: translateY(0); }
 50% { transform: translateY(-8px); }
@@ -497,12 +490,6 @@ animation: rise .32s var(--ease) backwards;
 #plan-view:not(.hidden),
 #settings-view:not(.hidden) {
 animation: pageIn .26s var(--ease) backwards;
-}
-@keyframes rise {
-from { opacity: 0; transform: translate3d(0, 10px, 0); }
-}
-@keyframes pageIn {
-from { opacity: 0; transform: translate3d(0, 8px, 0); }
 }
 
 
@@ -864,14 +851,6 @@ box-shadow: 0 0 12px rgba(255, 255, 255, .45);
 .heat-grid.enter {
 animation: fade .22s var(--ease);
 }
-@keyframes cellIn {
-from { opacity: 0; transform: scale(.3); }
-}
-@keyframes fade {
-from { opacity: 0; transform: translate3d(0, 6px, 0); }
-to { opacity: 1; transform: none; }
-}
-.fade { animation: fade .32s var(--ease); }
 
 
 /* Légende */
@@ -972,15 +951,8 @@ dialog[open] { animation: dlgIn .26s var(--ease); }
 dialog::backdrop {
 background: rgba(0, 0, 0, .78);
 }
-@keyframes dlgIn {
-from {
-opacity: 0;
-transform: translate3d(0, 14px, 0) scale(.97);
-  }
-}
-@keyframes sheet {
-from { transform: translate3d(0, 100%, 0); }
-}
+
+
 .dlg-in { padding: 24px; }
 .dlg-head {
 display: flex;
@@ -1393,9 +1365,7 @@ box-shadow: 0 14px 36px rgba(0, 0, 0, .65);
 transform-origin: top right;
 animation: menuIn .18s var(--ease);
 }
-@keyframes menuIn {
-from { opacity: 0; transform: scale(.94); }
-}
+
 .menu button {
 display: block;
 width: 100%;
@@ -1704,7 +1674,6 @@ background: #06060b !important;
 }
 html.perf-mode #habit-view > *,
 html.perf-mode .stat,
-html.perf-mode .fade,
 html.perf-mode .pomo-wrap,
 html.perf-mode #pomo-view:not(.hidden),
 html.perf-mode #meth-view:not(.hidden),
