@@ -66,6 +66,9 @@
     if (!hit) return null;
     if (hit.disabled) return null;
     if (hit.getAttribute('aria-disabled') === 'true') return null;
+    /* un seul retour par element : la vague d'app.js suffit sur ceux-la */
+    var rip = window.JUSTDO_RIPPLE;
+    if (rip && el.closest(rip)) return null;
     return hit;
   }
 

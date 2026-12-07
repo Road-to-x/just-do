@@ -1482,8 +1482,12 @@ const RIPPLE =
   '.primary, .ghost, .nav-item, .nav-add, .chip, .fab, .step, ' +
   '#tabbar button, .pomo-go, .pomo-tabs button, #period button, ' +
   '.cfg-seg button';
+/* fx.js lit cette liste : un element avec vague n'a pas en plus le halo */
+window.JUSTDO_RIPPLE = RIPPLE;
+const rippleCalm = window.matchMedia
+  ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 document.addEventListener('pointerdown', e => {
-  if (perfMode) return;
+  if (perfMode || (rippleCalm && rippleCalm.matches)) return;
   const b = e.target.closest(RIPPLE);
   if (!b || b.disabled) return;
   const r = b.getBoundingClientRect();

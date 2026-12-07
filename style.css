@@ -148,7 +148,7 @@ border-radius: 50%;
 background: rgba(255, 255, 255, .22);
 transform: scale(0);
 pointer-events: none;
-animation: rip .6s ease-out forwards;
+animation: rip .6s var(--out) forwards;
 }
 .primary .rip, .fab .rip, .pomo-go .rip, .chip.on .rip {
 background: rgba(0, 0, 0, .2);
