@@ -354,3 +354,63 @@ html.perf-mode .topbar { transition: none !important; }
 }
 
 /* fin de anim.css */
+
+/* ---------- 9. Retours au toucher (transform seulement) ----------
+   Controles qui n'avaient pas d'enfoncement : leurs transitions de
+   couleur sont reprises telles quelles, le ressort s'ajoute. */
+.pl-opt {
+  transition: border-color .2s, background-color .2s, color .2s,
+    transform .3s var(--spring);
+}
+.st-toggle-btn {
+  transition: background-color .2s, border-color .2s, color .2s,
+    transform .3s var(--spring);
+}
+.pl-chk {
+  transition: background-color .2s, border-color .2s,
+    transform .3s var(--spring);
+}
+.chk {
+  transition: background .2s, border-color .2s,
+    transform .3s var(--spring);
+}
+.pomo-add {
+  transition: color .2s, border-color .2s, background .2s,
+    transform .3s var(--spring);
+}
+.acc-tabs button {
+  transition: background .25s, color .25s, box-shadow .25s,
+    transform .3s var(--spring);
+}
+.mi-head {
+  transition: background .2s, transform .3s var(--spring);
+}
+.pl-slot-main,
+.t-edit,
+.pl-item-btn {
+  transition: transform .3s var(--spring);
+}
+
+.pl-opt:active,
+.st-toggle-btn:active,
+.acc-tabs button:active { transform: scale(.95); }
+.pl-chk:active:not(:disabled),
+.chk:active { transform: scale(.88); }
+.pomo-add:active,
+.t-edit:active { transform: scale(.97); }
+.mi-head:active,
+.pl-slot-main:active,
+.pl-item-btn:active:not(:disabled) { transform: scale(.985); }
+
+html.perf-mode .pl-opt,
+html.perf-mode .st-toggle-btn,
+html.perf-mode .pl-chk,
+html.perf-mode .chk,
+html.perf-mode .pomo-add,
+html.perf-mode .acc-tabs button,
+html.perf-mode .mi-head,
+html.perf-mode .pl-slot-main,
+html.perf-mode .t-edit,
+html.perf-mode .pl-item-btn {
+  transition: none;
+}
