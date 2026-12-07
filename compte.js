@@ -206,15 +206,31 @@
     });
     writeJSON('justdo-data', mData);
 
-    var lVis = Array.isArray(localSnap['justdo-visits'])
-      ? localSnap['justdo-visits'] : [];
-    var cVis = Array.isArray(cloudSnap['justdo-visits'])
-      ? cloudSnap['justdo-visits'] : [];
-    var vSet = {};
-    lVis.concat(cVis).forEach(function (d) {
-      if (typeof d === 'string') vSet[d] = true;
-    });
-    writeJSON('justdo-visits', Object.keys(vSet).sort());
+    /* justdo-visits vaut { count, last } (app.js) : on garde le plus
+       grand compteur et la date la plus recente. L'ancien format
+       (tableau de dates) reste gere pour les vieilles sauvegardes. */
+    var lV = localSnap['justdo-visits'];
+    var cV = cloudSnap['justdo-visits'];
+    var isVisObj = function (v) {
+      return !!v && typeof v === 'object' && !Array.isArray(v) &&
+        typeof v.count === 'number';
+    };
+    if (isVisObj(lV) || isVisObj(cV)) {
+      var la = isVisObj(lV) && typeof lV.last === 'string' ? lV.last : '';
+      var lb = isVisObj(cV) && typeof cV.last === 'string' ? cV.last : '';
+      writeJSON('justdo-visits', {
+        count: Math.max(isVisObj(lV) ? lV.count : 0,
+          isVisObj(cV) ? cV.count : 0),
+        last: la > lb ? la : lb
+      });
+    } else if (Array.isArray(lV) || Array.isArray(cV)) {
+      var vSet = {};
+      (Array.isArray(lV) ? lV : []).concat(Array.isArray(cV) ? cV : [])
+        .forEach(function (d) {
+          if (typeof d === 'string') vSet[d] = true;
+        });
+      writeJSON('justdo-visits', Object.keys(vSet).sort());
+    }
 
     var lMax = parseInt(localSnap['justdo-rank-max'], 10) || 0;
     var cMax = parseInt(cloudSnap['justdo-rank-max'], 10) || 0;
