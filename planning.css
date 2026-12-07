@@ -1176,17 +1176,18 @@ button.pl-day-id:hover {
   max-width: 560px;
   height: 540px;
   margin: 0 auto;
-  perspective: 1200px;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
 }
 
+/* Pas de contexte 3D partage (preserve-3d) : chaque carte porte sa
+   propre perspective(1200px). Les cartes ont la meme boite que la scene,
+   la projection est donc identique, sans tri ni decoupe des plans 3D. */
 .pl-deck {
   position: relative;
   width: 100%;
   height: 100%;
-  transform-style: preserve-3d;
 }
 
 .pl-deck .pl-day-col {
@@ -1225,14 +1226,14 @@ button.pl-day-id:hover {
 }
 
 .pl-deck .pl-day-col[data-pos="0"] {
-  transform: translate3d(0, 0, 0);
+  transform: perspective(1200px) translate3d(0, 0, 0) scale(1) rotateY(0deg);
   opacity: 1;
   z-index: 10;
   border-color: rgba(154, 164, 255, .42);
 }
 
 .pl-deck .pl-day-col[data-pos="1"] {
-  transform: translate3d(56px, 12px, -80px)
+  transform: perspective(1200px) translate3d(56px, 12px, -80px)
     scale(.935) rotateY(-7deg);
   opacity: .6;
   z-index: 8;
@@ -1240,7 +1241,7 @@ button.pl-day-id:hover {
 }
 
 .pl-deck .pl-day-col[data-pos="-1"] {
-  transform: translate3d(-56px, 12px, -80px)
+  transform: perspective(1200px) translate3d(-56px, 12px, -80px)
     scale(.935) rotateY(7deg);
   opacity: .6;
   z-index: 8;
@@ -1248,14 +1249,14 @@ button.pl-day-id:hover {
 }
 
 .pl-deck .pl-day-col[data-pos="2"] {
-  transform: translate3d(98px, 22px, -150px)
+  transform: perspective(1200px) translate3d(98px, 22px, -150px)
     scale(.87) rotateY(-11deg);
   opacity: .28;
   z-index: 6;
 }
 
 .pl-deck .pl-day-col[data-pos="-2"] {
-  transform: translate3d(-98px, 22px, -150px)
+  transform: perspective(1200px) translate3d(-98px, 22px, -150px)
     scale(.87) rotateY(11deg);
   opacity: .28;
   z-index: 6;
@@ -1263,7 +1264,8 @@ button.pl-day-id:hover {
 
 .pl-deck .pl-day-col[data-pos="far-left"],
 .pl-deck .pl-day-col[data-pos="far-right"] {
-  transform: translate3d(0, 26px, -210px) scale(.78);
+  transform: perspective(1200px) translate3d(0, 26px, -210px) scale(.78)
+    rotateY(0deg);
   opacity: 0;
   pointer-events: none;
   z-index: 1;
@@ -1875,12 +1877,12 @@ html.pl-lock { overflow: hidden; }
   .pl-deck-stage { height: 500px; }
 
   .pl-deck .pl-day-col[data-pos="1"] {
-    transform: translate3d(22px, 8px, -55px)
+    transform: perspective(1200px) translate3d(22px, 8px, -55px)
       scale(.94) rotateY(-4deg);
   }
 
   .pl-deck .pl-day-col[data-pos="-1"] {
-    transform: translate3d(-22px, 8px, -55px)
+    transform: perspective(1200px) translate3d(-22px, 8px, -55px)
       scale(.94) rotateY(4deg);
   }
 

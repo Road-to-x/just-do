@@ -1419,6 +1419,17 @@
     let down = false;
     let card = null;
     let wheelAt = 0;
+    let dragRaf = 0;
+
+    /* une seule ecriture de transform par image, meme si le doigt
+       envoie plusieurs touchmove entre deux images (ecran 120 Hz) */
+    const paintDrag = () => {
+      dragRaf = 0;
+      if (!card || dir !== 'h') return;
+      card.style.transform = 'perspective(1200px) translate3d(' + dx +
+        'px,0,0) scale(1) rotateY(0deg) rotate(' +
+        (dx / 40).toFixed(2) + 'deg)';
+    };
 
     const begin = (x, y) => {
       sx = x; sy = y; st = Date.now(); dx = 0; dir = ''; down = true;
@@ -1432,22 +1443,25 @@
       if (!dir) {
         if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
         dir = Math.abs(mx) > Math.abs(my) * 1.2 ? 'h' : 'v';
-        if (dir === 'h' && card) card.style.transition = 'none';
+        if (dir === 'h' && card) {
+          card.style.transition = 'none';
+          /* calque prepare seulement pendant le glissement */
+          card.style.willChange = 'transform';
+        }
       }
       if (dir !== 'h') return;
       dx = mx;
       bdMoved = true;
-      if (card) {
-        card.style.transform = 'translate3d(' + dx + 'px,0,0) rotate(' +
-          (dx / 40).toFixed(2) + 'deg)';
-      }
+      if (card && !dragRaf) dragRaf = requestAnimationFrame(paintDrag);
     };
     const end = () => {
       if (!down) return;
       down = false;
+      if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = 0; }
       if (card) {
         card.style.transition = '';
         card.style.transform = '';
+        card.style.willChange = '';
       }
       if (dir === 'h') {
         const fast = Date.now() - st < 300 && Math.abs(dx) > 28;
