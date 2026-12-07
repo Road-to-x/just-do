@@ -230,3 +230,5 @@
     start();
   }
 })();
+/* Marqueur de build (rien d'affiché) */
+window.__justdoBuild = 'optim-v1.1.0-fond';
