@@ -889,11 +889,21 @@
           }
         }
       });
-      obs.observe(main, {
-        attributes: true,
-        subtree: true,
-        attributeFilter: ["class"]
-      });
+      /* On ne surveille que la classe des sections (enfants directs de
+         main), pas tout le sous-arbre : les coches, onglets et cartes du
+         planning ne declenchent plus l'observateur. */
+      var watchSec = function (el) {
+        if (el && el.tagName === "SECTION" && !el._rkObs) {
+          el._rkObs = true;
+          obs.observe(el, { attributes: true, attributeFilter: ["class"] });
+        }
+      };
+      Array.prototype.forEach.call(main.children, watchSec);
+      new MutationObserver(function (muts) {
+        for (var m = 0; m < muts.length; m++) {
+          Array.prototype.forEach.call(muts[m].addedNodes, watchSec);
+        }
+      }).observe(main, { childList: true });
     }
 
     var oldBtn = document.getElementById("nav-ranks");
