@@ -243,3 +243,12 @@ html.perf-mode .maj-dot {
     animation: none;
   }
 }
+
+/* Mobile : voile sans flou, identique aux autres fenetres */
+@media (max-width: 899px) {
+  .maj-ov {
+    background: rgba(0, 0, 0, 0.78);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

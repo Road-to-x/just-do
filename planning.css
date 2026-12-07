@@ -1988,4 +1988,13 @@ html.perf-mode .pl-now-bar i { transition: none; }
   }
 }
 
+/* Mobile : voile sans flou, identique aux autres fenetres */
+@media (max-width: 899px) {
+  .pl-dlg-back {
+    background: rgba(0, 0, 0, .78);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 /* fin de planning.css */

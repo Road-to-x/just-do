@@ -922,3 +922,16 @@ html.perf-mode .s3-study,
 html.perf-mode .s6-fall {
   opacity: 0;
 }
+
+/* Mobile et Mode Performance : voile sans flou */
+@media (max-width: 899px) {
+  #rk-warn-dlg::backdrop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+html.perf-mode #rk-warn-dlg::backdrop {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
