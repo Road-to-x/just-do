@@ -114,7 +114,7 @@ dialog::backdrop { animation: bdIn .28s ease; }
 }
 
 .task:active { transform: scale(.985); }
-.home-app:active { scale: .94; }
+.home-app:active { transform: scale(.94); }
 
 /* anneau de focus clavier (PC), faible priorite : ne touche pas
    aux regles existantes */

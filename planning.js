@@ -19,15 +19,20 @@
   const SPARK = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
     '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5' +
     'M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/></svg>';
+  /* [creneau FR, etiquette FR, etiquette EN, creneau EN] */
   const PRESETS = [
     ['Gaming / Détente|5|16:00|18:30',
-      '+ Gaming (Sam)', '+ Gaming (Sat)'],
+      '+ Gaming (Sam)', '+ Gaming (Sat)',
+      'Gaming / Chill|5|16:00|18:30'],
     ['Sortie Amis|5|20:30|22:30',
-      '+ Sortie (Sam soir)', '+ Night out (Sat)'],
+      '+ Sortie (Sam soir)', '+ Night out (Sat)',
+      'Night out with friends|5|20:30|22:30'],
     ['Temps libre / Famille|6|14:00|17:00',
-      '+ Famille (Dim)', '+ Family (Sun)'],
+      '+ Famille (Dim)', '+ Family (Sun)',
+      'Free time / Family|6|14:00|17:00'],
     ['Lecture / Passion|6|17:30|19:00',
-      '+ Passion (Dim)', '+ Passion (Sun)']
+      '+ Passion (Dim)', '+ Passion (Sun)',
+      'Reading / Passion|6|17:30|19:00']
   ];
 
 
@@ -133,8 +138,9 @@
       days: days, sportMode: 'auto', sportCount: 4, sportDur: 90,
       fixedSport: fixedSport, focusMax: 4, focusDur: 0,
       hobbies: [
-        { day: 5, title: 'Sortie / Détente', start: '16:00', end: '19:00' },
-        { day: 6, title: 'Temps libre / Famille',
+        { day: 5, title: t('Sortie / Détente', 'Outing / Chill'),
+          start: '16:00', end: '19:00' },
+        { day: 6, title: t('Temps libre / Famille', 'Free time / Family'),
           start: '14:00', end: '17:30' }
       ]
     };
@@ -606,7 +612,7 @@
     const wk = i >= 5;
     let h = '<div class="pl-day-row' + (wk ? ' is-weekend' : '') + '">' +
       '<div class="pl-day-top"><span class="pl-day-name">' + names[i] +
-      (wk ? '<span class="pl-wk-badge">Week-end</span>' : '') +
+      (wk ? '<span class="pl-wk-badge">' + t('Week-end', 'Weekend') + '</span>' : '') +
       '</span><div class="pl-day-toggles">' +
       '<label class="pl-chip-check"><input type="checkbox" data-day="' +
       i + '" data-field="freeAfternoon" ' +
@@ -666,7 +672,7 @@
               m, m + 'm', Number(fs.duration) === m
             )).join('') + '</select></div>'
           : '<span class="pl-rest" style="font-size:.76rem;' +
-            'color:#787886">' + t('Repos', 'Rest') + '</span>') +
+            'color:var(--mut)">' + t('Repos', 'Rest') + '</span>') +
         '</div>';
     }
     return h + '</div>';
@@ -710,7 +716,7 @@
       hobbies += hobbyRowHtml(cfg.hobbies[h], h, names);
     }
     const presets = PRESETS.map((p) => '<button type="button" ' +
-      'class="pl-preset-chip" data-preset="' + p[0] + '">' +
+      'class="pl-preset-chip" data-preset="' + esc(t(p[0], p[3])) + '">' +
       t(p[1], p[2]) + '</button>').join('');
     const seg = '<div class="pl-seg"><button type="button" ' +
       'data-sport-mode="auto" class="' +
@@ -1151,7 +1157,7 @@
       '</' + tag + '>' +
       (today ? '<span class="pl-today">' + t("Aujourd'hui", 'Today') +
         '</span>' : '') +
-      (p.d ? '<span class="pl-day-prog">' + p.n + '/' + p.d + '</span>'
+      (p.d ? '<span class="pl-day-prog">' + p.d + '/' + p.n + '</span>'
         : '') +
       '<div class="pl-day-actions">' +
       '<button type="button" class="pl-mini pl-suggest" ' +
@@ -1296,7 +1302,7 @@
     const col = el.closest('[data-day-col],[data-week-col]');
     const pr = col && col.querySelector('.pl-day-prog');
     const p = progress(c);
-    if (pr) pr.textContent = p.n + '/' + p.d;
+    if (pr) pr.textContent = p.d + '/' + p.n;
     updatePill(root);
   }
 

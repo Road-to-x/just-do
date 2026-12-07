@@ -19,27 +19,27 @@
 #rk-chip {
   cursor: pointer;
   gap: 7px;
-  border-color: color-mix(in srgb, var(--rk-c, var(--acc)) 42%,
+  border-color: color-mix(in srgb, var(--rk-c, var(--rc, var(--acc))) 42%,
     var(--line2));
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--rk-c, var(--acc)) 16%, transparent),
+    color-mix(in srgb, var(--rk-c, var(--rc, var(--acc))) 16%, transparent),
     rgba(255, 255, 255, .02)
   );
-  box-shadow: 0 0 18px -6px color-mix(in srgb, var(--rk-c, var(--acc)) 55%,
+  box-shadow: 0 0 18px -6px color-mix(in srgb, var(--rk-c, var(--rc, var(--acc))) 55%,
     transparent);
   transition: transform .18s var(--ease), border-color .2s, box-shadow .2s;
 }
 #rk-chip:hover {
   transform: translateY(-1px);
-  border-color: var(--rk-c, var(--acc));
+  border-color: var(--rk-c, var(--rc, var(--acc)));
 }
 .rk-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--rk-c, var(--acc));
-  box-shadow: 0 0 8px var(--rk-c, var(--acc));
+  background: var(--rk-c, var(--rc, var(--acc)));
+  box-shadow: 0 0 8px var(--rk-c, var(--rc, var(--acc)));
 }
 
 

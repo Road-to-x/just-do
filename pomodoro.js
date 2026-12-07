@@ -41,7 +41,7 @@
       autoC: 'Cocher la tâche quand ses pomodoros sont atteints',
       bot: 'Déplacer les tâches cochées en bas',
       snd: 'Signal sonore en fin de session',
-      done: 'Fermer'
+      done: 'Fermer', chk: 'Cocher', close: 'Fermer'
     },
     en: {
       focus: 'Focus', short: 'Short break', long: 'Long break',
@@ -71,7 +71,7 @@
       autoC: 'Auto-complete task when target is reached',
       bot: 'Move completed tasks to bottom',
       snd: 'Play sound when timer ends',
-      done: 'Close'
+      done: 'Close', chk: 'Check', close: 'Close'
     }
   };
 
@@ -402,7 +402,8 @@
       var act = curTk && tk.id === curTk.id;
       return '<div class="task' + (tk.checked ? ' done' : '') +
         (act ? ' active' : '') + '" data-id="' + tk.id + '">' +
-        '<button class="chk" data-act="chk" aria-label="Check"></button>' +
+        '<button class="chk" data-act="chk" aria-label="' + tr('chk') +
+          '"></button>' +
         '<div class="t-body" data-act="sel">' +
           '<div class="t-title">' + escHTML(tk.txt) + '</div>' +
           (tk.note
@@ -477,7 +478,13 @@
           '<span>' + tr('tasks') + '</span>' +
           '<div class="menu-wrap">' +
             '<button class="ghost sm" id="p-menu-btn">' +
-              tr('actions') + ' &#9662;</button>' +
+              tr('actions') +
+              '<svg viewBox="0 0 24 24" width="12" height="12" ' +
+                'aria-hidden="true" style="margin-left:4px;' +
+                'vertical-align:-1px"><path d="M6 9l6 6 6-6" ' +
+                'fill="none" stroke="currentColor" stroke-width="2.4" ' +
+                'stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+              '</button>' +
             '<div class="menu' + (menuOpen ? '' : ' hidden') + '" id="p-menu">' +
               '<button id="p-clr-done">' + tr('clearDone') + '</button>' +
               '<button id="p-unchk-all">' + tr('unchkAll') + '</button>' +
@@ -510,7 +517,7 @@
           '<div class="dlg-head">' +
             '<h3>' + tr('cfgTitle') + '</h3>' +
             '<button class="ghost sq" id="p-dlg-x" ' +
-              'aria-label="Close">&times;</button>' +
+              'aria-label="' + tr('close') + '">&times;</button>' +
           '</div>' +
 
           '<div class="set-sec">' + tr('timers') + '</div>' +
