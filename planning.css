@@ -1139,7 +1139,6 @@ button.pl-day-id:hover {
     color-mix(in srgb, var(--sc) 55%, #fff));
   transform-origin: left;
   transition: transform 1s linear;
-  will-change: transform;
 }
 
 /* creneaux masques pour la journee */
@@ -1670,6 +1669,14 @@ html.pl-lock { overflow: hidden; }
 
 .pl-enter .pl-slot {
   animation: plSlot .42s ease backwards;
+}
+
+/* Entree des creneaux : seulement sur la carte visible du deck. Les
+   cartes de cote et la vue semaine (dont les colonnes montent deja)
+   ne lancent pas des dizaines d'animations en meme temps. */
+.pl-enter .pl-deck .pl-day-col:not([data-pos="0"]) .pl-slot,
+.pl-enter .pl-week-col .pl-slot {
+  animation: none;
 }
 
 .pl-enter .pl-slot:nth-child(1) { animation-delay: .16s; }

@@ -1291,9 +1291,14 @@
     el.classList.toggle('on', on);
     el.setAttribute('aria-pressed', String(on));
     if (on) {
+      /* relance de l'animation sans lecture de layout forcee
+         (avant : void el.offsetWidth sur tout le deck) */
       el.classList.remove('pop');
-      void el.offsetWidth;
-      el.classList.add('pop');
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        el.classList.add('pop');
+        clearTimeout(el._popT);
+        el._popT = setTimeout(() => el.classList.remove('pop'), 600);
+      }));
       if (navigator.vibrate) navigator.vibrate(8);
     }
     const slot = el.closest('.pl-slot');
