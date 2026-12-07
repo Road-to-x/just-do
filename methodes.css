@@ -179,8 +179,8 @@
   border-radius: 20px;
   overflow: hidden;
   box-shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.75);
-  animation: mCardIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+  animation: mCardIn 0.52s var(--out) backwards;
+  transition: transform 0.3s var(--spring),
     border-color 0.3s var(--ease),
     box-shadow 0.3s var(--ease),
     background 0.3s var(--ease);
@@ -226,7 +226,7 @@
   box-shadow: 0 0 12px var(--acc);
   transform: scaleY(0);
   opacity: 0;
-  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+  transition: transform 0.35s var(--spring),
     opacity 0.25s;
 }
 
@@ -312,8 +312,8 @@
   text-decoration: none;
   color: var(--txt);
   box-shadow: 0 12px 30px -14px rgba(0, 0, 0, 0.75);
-  animation: mCardIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+  animation: mCardIn 0.5s var(--out) backwards;
+  transition: transform 0.28s var(--spring),
     border-color 0.25s var(--ease),
     background 0.25s var(--ease),
     box-shadow 0.28s var(--ease);
@@ -389,7 +389,7 @@
   color: var(--mut);
   transition: color 0.25s, border-color 0.25s, background 0.25s,
     box-shadow 0.25s,
-    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform 0.3s var(--spring);
 }
 
 .rl-a svg {
@@ -400,7 +400,7 @@
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.3s var(--spring);
 }
 
 .rl:hover .rl-a {

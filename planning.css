@@ -842,7 +842,7 @@ button.pl-day-id:hover {
       color-mix(in srgb, var(--sc) 11%, transparent),
       transparent 62%),
     var(--panel2);
-  transition: transform .25s cubic-bezier(.22, 1, .36, 1),
+  transition: transform .25s var(--out),
     border-color .25s, opacity .25s;
 }
 
@@ -1003,7 +1003,7 @@ button.pl-day-id:hover {
   opacity: 0;
   transform: scale(.4);
   transition: opacity .2s,
-    transform .3s cubic-bezier(.22, 1, .36, 1);
+    transform .3s var(--out);
 }
 
 .pl-chk.on {
@@ -1016,7 +1016,7 @@ button.pl-day-id:hover {
   transform: scale(1);
 }
 
-.pl-chk.pop { animation: plPop .4s cubic-bezier(.22, 1, .36, 1); }
+.pl-chk.pop { animation: plPop .4s var(--out); }
 
 .pl-chk::after {
   content: "";
@@ -1096,7 +1096,7 @@ button.pl-day-id:hover {
   border-width: 0 2px 2px 0;
   opacity: 0;
   transform: rotate(45deg) scale(.5);
-  transition: opacity .2s, transform .25s cubic-bezier(.22, 1, .36, 1);
+  transition: opacity .2s, transform .25s var(--out);
 }
 
 .pl-item-btn.on .pl-box {
@@ -1201,7 +1201,7 @@ button.pl-day-id:hover {
      visibility: hidden apres son fondu : elle n'est plus dessinee */
   visibility: hidden;
   transition:
-    transform .38s cubic-bezier(.22, 1, .36, 1),
+    transform .38s var(--out),
     opacity .3s ease,
     visibility 0s linear .3s;
 }
@@ -1351,7 +1351,7 @@ html.pl-lock { overflow: hidden; }
   background: var(--panel);
   box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .85);
   overflow: hidden;
-  animation: plDlgIn .34s cubic-bezier(.22, 1, .36, 1) both;
+  animation: plDlgIn .34s var(--out) both;
 }
 
 @supports (height: 1dvh) {
@@ -1553,7 +1553,7 @@ html.pl-lock { overflow: hidden; }
   color: var(--txt);
   font-size: 13.5px;
   transform: translateX(-50%);
-  animation: plToastIn .32s cubic-bezier(.22, 1, .36, 1) both;
+  animation: plToastIn .32s var(--out) both;
 }
 
 .pl-toast.out {
@@ -1650,7 +1650,7 @@ html.pl-lock { overflow: hidden; }
 .pl-enter .pl-stat,
 .pl-enter .pl-week-col,
 .pl-enter .pl-card {
-  animation: plRise .5s cubic-bezier(.22, 1, .36, 1) backwards;
+  animation: plRise .5s var(--out) backwards;
 }
 
 .pl-enter .pl-board-head { animation-delay: .04s; }
@@ -1663,7 +1663,7 @@ html.pl-lock { overflow: hidden; }
 .pl-enter .pl-stat:nth-child(4) { animation-delay: .25s; }
 
 .pl-enter .pl-deck-stage {
-  animation: plDeckIn .55s cubic-bezier(.22, 1, .36, 1) .16s backwards;
+  animation: plDeckIn .55s var(--out) .16s backwards;
 }
 
 .pl-enter .pl-slot {
@@ -1933,7 +1933,7 @@ html.pl-lock { overflow: hidden; }
     max-width: none;
     border-bottom: 0;
     border-radius: 22px 22px 0 0;
-    animation: plSheetIn .42s cubic-bezier(.22, 1, .36, 1) both;
+    animation: plSheetIn .42s var(--out) both;
   }
 
   .pl-dlg::before {

@@ -40,7 +40,7 @@
   transform: translateY(24px) scale(0.96);
   opacity: 0;
   transition:
-    transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1),
+    transform 0.45s var(--ease),
     opacity 0.35s ease;
 }
 .maj-ov.show .maj-card {
@@ -80,7 +80,7 @@
   stroke-linejoin: round;
 }
 .maj-ov.show .maj-ico {
-  animation: majPop 0.6s 0.15s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  animation: majPop 0.6s 0.15s var(--ease) both;
 }
 
 .maj-kicker {
@@ -175,7 +175,7 @@
   box-shadow: 0 0 10px rgba(154, 164, 255, 0.6);
 }
 .maj-ov.show .maj-list li {
-  animation: majIn 0.5s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  animation: majIn 0.5s var(--ease) both;
 }
 .maj-ov.show .maj-list li:nth-child(1) { animation-delay: 0.25s; }
 .maj-ov.show .maj-list li:nth-child(2) { animation-delay: 0.32s; }
