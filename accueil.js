@@ -115,11 +115,19 @@
       '</button></div>';
   }
 
+  /* Cle du dernier rendu : si rien n'a change (salutation, date,
+     tableau perso, rangs), l'ecran deja construit est garde tel quel */
+  let lastKey = '';
+
   function render() {
     const lang = app.lang() === 'en' ? 'en' : 'fr';
     const L = TXT[lang];
     const c = app.custom();
     const hasRank = !!document.getElementById('rk-chip');
+    const key = [lang, greeting(lang), new Date().toDateString(),
+      JSON.stringify(c), hasRank].join('|');
+    if (key === lastKey && sec.firstChild) return;
+    lastKey = key;
 
     const std = (k, group) => ({
       go: k, label: app.label(k), sub: L[k],

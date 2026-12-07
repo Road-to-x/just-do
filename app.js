@@ -631,7 +631,13 @@ function startApp() {
   $('#app').classList.remove('hidden');
   document.documentElement.lang = lang;
 
-  initSolidAppIcon();
+  /* Icone iOS (canvas 512 px + encodage PNG) : faite quand le
+     telephone est libre, plus pendant le demarrage */
+  if (window.requestIdleCallback) {
+    requestIdleCallback(initSolidAppIcon, { timeout: 4000 });
+  } else {
+    setTimeout(initSolidAppIcon, 1500);
+  }
   loadCfg();
 
   let s = (localStorage.getItem('justdo-start') || '')
@@ -780,10 +786,14 @@ const AMB = {
 };
 
 let viewRAF = 0;
+let lastSavedView = null;
 function setView(v) {
   const wasOpen = $('#drawer').classList.contains('open');
   closeDrawer();
-  store.set(KLAST, v);
+  if (lastSavedView !== v) {
+    lastSavedView = v;
+    store.set(KLAST, v);
+  }
   openGroupOf(v);
   document.documentElement.style.setProperty(
     '--amb', AMB[v] || 'rgba(154, 164, 255, .15)'
