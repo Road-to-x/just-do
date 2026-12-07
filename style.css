@@ -1288,9 +1288,19 @@ fill: none;
 stroke: var(--acc);
 stroke-width: 5.5;
 stroke-linecap: round;
-filter: drop-shadow(0 0 8px var(--acc));
 transition: stroke-dashoffset .35s linear;
 }
+/* Halo de l'anneau : deux traits larges et transparents sous le trait
+   principal (remplace un drop-shadow recalcule a chaque repeinte) */
+.pomo-ring-glow {
+fill: none;
+stroke: var(--acc);
+stroke-linecap: round;
+transition: stroke-dashoffset .35s linear;
+}
+.pomo-ring-glow.g1 { stroke-width: 16; opacity: .07; }
+.pomo-ring-glow.g2 { stroke-width: 10; opacity: .14; }
+html.perf-mode .pomo-ring-glow { display: none; }
 .pomo-time {
 margin: 0;
 font-size: clamp(48px, 14vw, 64px);

@@ -315,6 +315,7 @@
       pr: $('#pr'),
       pb: $('#pb'),
       pc: $('#pomo-view .pomo-card'),
+      glow: $$('#pomo-view .pomo-ring-glow'),
       root: $('#pomo-view'),
       sec: -1,
       run: null
@@ -335,9 +336,10 @@
     var tot = Math.max(1, durSec(st.mode));
     var ratio = Math.max(0, Math.min(1, s / tot));
     if (u.pt) u.pt.textContent = fmt(s);
-    if (u.pr) {
-      var C = 666.02;
-      u.pr.style.strokeDashoffset = (C * (1 - ratio)).toFixed(2);
+    var off = (666.02 * (1 - ratio)).toFixed(2);
+    if (u.pr) u.pr.style.strokeDashoffset = off;
+    for (var g = 0; g < u.glow.length; g++) {
+      u.glow[g].style.strokeDashoffset = off;
     }
     if (u.pb) u.pb.style.transform = 'scaleX(' + (1 - ratio).toFixed(4) + ')';
     if (u.pc) u.pc.classList.toggle('running', run);
@@ -453,6 +455,10 @@
           '<div class="pomo-dial">' +
             '<svg class="pomo-ring" viewBox="0 0 240 240" aria-hidden="true">' +
               '<circle class="pomo-ring-bg" cx="120" cy="120" r="106"/>' +
+              '<circle class="pomo-ring-glow g1" cx="120" cy="120" ' +
+                'r="106" stroke-dasharray="666.02" stroke-dashoffset="0"/>' +
+              '<circle class="pomo-ring-glow g2" cx="120" cy="120" ' +
+                'r="106" stroke-dasharray="666.02" stroke-dashoffset="0"/>' +
               '<circle class="pomo-ring-fg" id="pr" cx="120" cy="120" ' +
                 'r="106" stroke-dasharray="666.02" stroke-dashoffset="0"/>' +
             '</svg>' +
