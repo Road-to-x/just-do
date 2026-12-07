@@ -156,12 +156,23 @@
     return pad(m) + ':' + pad(r);
   }
 
+  /* Un seul contexte audio, reutilise a chaque bip (evite la fuite) */
+  var audioCtx = null;
+  function getAudio() {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtx || audioCtx.state === 'closed') audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended' && audioCtx.resume) {
+      try { audioCtx.resume().catch(function () {}); } catch (e) {}
+    }
+    return audioCtx;
+  }
+
   function beep() {
     if (!cfgP.sound) return;
     try {
-      var Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      var ctx = new Ctx();
+      var ctx = getAudio();
+      if (!ctx) return;
       [0, 0.22, 0.44].forEach(function (t0, i) {
         var o = ctx.createOscillator();
         var g = ctx.createGain();
@@ -192,7 +203,7 @@
       if (left <= 0) complete(false);
       else {
         st.rem = left;
-        paintTime();
+        if (!document.hidden) paintTime();
       }
     }, 250);
   }
@@ -295,22 +306,49 @@
     render();
   }
 
+  /* Elements du minuteur gardes en memoire (refaits apres render) */
+  var ui = null;
+  function getUI() {
+    if (ui && ui.pt && ui.pt.isConnected) return ui;
+    ui = {
+      pt: $('#pt'),
+      pr: $('#pr'),
+      pb: $('#pb'),
+      pc: $('#pomo-view .pomo-card'),
+      root: $('#pomo-view'),
+      sec: -1,
+      run: null
+    };
+    return ui;
+  }
+
   function paintTime() {
+    var u = getUI();
+    if (u.root && u.root.classList.contains('hidden')) return;
     var s = Math.max(0, st.rem);
+    var shown = Math.ceil(s);
+    var run = !!st.run;
+    /* On ne repeint que quand la seconde affichee change */
+    if (shown === u.sec && run === u.run) return;
+    u.sec = shown;
+    u.run = run;
     var tot = Math.max(1, durSec(st.mode));
     var ratio = Math.max(0, Math.min(1, s / tot));
-    var el = $('#pt');
-    if (el) el.textContent = fmt(s);
-    var pr = $('#pr');
-    if (pr) {
+    if (u.pt) u.pt.textContent = fmt(s);
+    if (u.pr) {
       var C = 666.02;
-      pr.style.strokeDashoffset = (C * (1 - ratio)).toFixed(2);
+      u.pr.style.strokeDashoffset = (C * (1 - ratio)).toFixed(2);
     }
-    var pb = $('#pb');
-    if (pb) pb.style.width = ((1 - ratio) * 100).toFixed(1) + '%';
-    var pc = $('#pomo-view .pomo-card');
-    if (pc) pc.classList.toggle('running', !!st.run);
+    if (u.pb) u.pb.style.width = ((1 - ratio) * 100).toFixed(1) + '%';
+    if (u.pc) u.pc.classList.toggle('running', run);
   }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    syncClock();
+    if (ui) ui.sec = -1;
+    paintTime();
+  });
 
   function editorHTML(tk) {
     var isNew = !tk;
@@ -517,6 +555,7 @@
         '</div>' +
       '</dialog>';
 
+    ui = null;
     paintTime();
     bind(root);
   }
