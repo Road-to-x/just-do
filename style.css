@@ -1307,9 +1307,12 @@ overflow: hidden;
 }
 .pomo-bar > * {
 display: block;
+width: 100%;
 height: 100%;
 background: linear-gradient(90deg, var(--acc), #fff);
-transition: width .25s linear;
+transform: scaleX(0);
+transform-origin: left center;
+transition: transform .25s linear;
 }
 .pomo-ctl {
 display: flex;

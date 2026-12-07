@@ -339,7 +339,7 @@
       var C = 666.02;
       u.pr.style.strokeDashoffset = (C * (1 - ratio)).toFixed(2);
     }
-    if (u.pb) u.pb.style.width = ((1 - ratio) * 100).toFixed(1) + '%';
+    if (u.pb) u.pb.style.transform = 'scaleX(' + (1 - ratio).toFixed(4) + ')';
     if (u.pc) u.pc.classList.toggle('running', run);
   }
 
@@ -458,7 +458,7 @@
             '<div class="pomo-time" id="pt">' + fmt(st.rem) + '</div>' +
           '</div>' +
 
-          '<div class="pomo-bar"><i id="pb" style="width:0%"></i></div>' +
+          '<div class="pomo-bar"><i id="pb" style="transform:scaleX(0)"></i></div>' +
 
           '<div class="pomo-ctl">' +
             '<button class="ghost" id="p-reset">' + tr('reset') + '</button>' +
