@@ -1185,8 +1185,11 @@
     let h = '<div class="pl-deck-stage" id="pl-deck-stage" data-noswipe>' +
       '<div class="pl-deck">';
     for (let c = 0; c < 7; c++) {
+      /* position finale des le rendu : evite que les 7 cartes partent
+         toutes du centre et s'animent en meme temps a chaque ouverture */
       h += '<article class="pl-day-col" data-day-col="' + c +
-        '" data-pos="0" aria-label="' + esc(names[c]) + '">' +
+        '" data-pos="' + calcDeckPos(c, state.activeDay) +
+        '" aria-label="' + esc(names[c]) + '">' +
         bdDayInner(c, false) + '</article>';
     }
     return h + '</div></div>';
@@ -1206,7 +1209,8 @@
     const sd = shortDays();
     let tabs = '';
     for (let c = 0; c < 7; c++) {
-      tabs += '<button type="button" class="pl-day-tab" data-day-tab="' +
+      tabs += '<button type="button" class="pl-day-tab' +
+        (c === state.activeDay ? ' active' : '') + '" data-day-tab="' +
         c + '"' + (c === getTodayIdx() ? ' data-today="1"' : '') + '>' +
         esc(sd[c]) + '</button>';
     }

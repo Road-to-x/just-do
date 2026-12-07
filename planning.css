@@ -1196,13 +1196,15 @@ button.pl-day-id:hover {
   flex-direction: column;
   overflow: hidden;
   box-shadow: 0 22px 44px -22px rgba(0, 0, 0, .75);
-  will-change: transform, opacity;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  /* seuls transform et opacity s'animent ; une carte invisible passe en
+     visibility: hidden apres son fondu : elle n'est plus dessinee */
+  visibility: hidden;
   transition:
     transform .38s cubic-bezier(.22, 1, .36, 1),
     opacity .3s ease,
-    border-color .3s ease;
+    visibility 0s linear .3s;
 }
 
 .pl-deck .pl-day-body {
@@ -1211,6 +1213,15 @@ button.pl-day-id:hover {
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+}
+
+.pl-deck .pl-day-col[data-pos="0"],
+.pl-deck .pl-day-col[data-pos="1"],
+.pl-deck .pl-day-col[data-pos="-1"],
+.pl-deck .pl-day-col[data-pos="2"],
+.pl-deck .pl-day-col[data-pos="-2"] {
+  visibility: visible;
+  transition-delay: 0s;
 }
 
 .pl-deck .pl-day-col[data-pos="0"] {
@@ -1877,6 +1888,8 @@ html.pl-lock { overflow: hidden; }
   .pl-deck .pl-day-col[data-pos="-2"] {
     opacity: 0;
     pointer-events: none;
+    visibility: hidden;
+    transition-delay: 0s, 0s, .3s;
   }
 
   /* tableau */
