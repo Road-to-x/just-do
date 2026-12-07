@@ -944,3 +944,17 @@ html.perf-mode #rk-warn-dlg::backdrop {
   content-visibility: auto;
   contain-intrinsic-size: auto 128px;
 }
+
+/* Rangs verrouilles : illustration figee. Le filtre saturate de la carte
+   n'est plus recalcule a chaque image ; elle s'anime au survol (PC). */
+.rk-item.lck .rk-svg,
+.rk-item.lck .rk-svg * {
+  animation-play-state: paused;
+}
+
+@media (hover: hover) {
+  .rk-item.lck:hover .rk-svg,
+  .rk-item.lck:hover .rk-svg * {
+    animation-play-state: running;
+  }
+}
