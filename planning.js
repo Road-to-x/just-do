@@ -33,7 +33,17 @@
 
 
   /* ---------- Outils ---------- */
-  const isEN = () => localStorage.getItem('justdo-lang') === 'en';
+  /* Langue lue une seule fois (choix definitif) ; tant qu'elle n'est
+     pas choisie, on relit pour suivre l'ecran de langue. */
+  let langCache = null;
+  const isEN = () => {
+    if (langCache === null) {
+      const l = localStorage.getItem('justdo-lang');
+      if (l === 'fr' || l === 'en') langCache = l;
+      return l === 'en';
+    }
+    return langCache === 'en';
+  };
   const t = (fr, en) => (isEN() ? en : fr);
   const daysList = () => (isEN() ? DAYS_EN : DAYS_FR);
   const shortDays = () => (isEN() ? SHORT_EN : SHORT_FR);

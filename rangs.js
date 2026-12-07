@@ -157,9 +157,15 @@
     }
   };
 
+  /* Langue lue une seule fois (choix definitif) */
+  var langCache = null;
   function getLang() {
-    var l = localStorage.getItem("justdo-lang");
-    return l === "en" ? "en" : "fr";
+    if (langCache === null) {
+      var l = localStorage.getItem("justdo-lang");
+      if (l === "fr" || l === "en") langCache = l;
+      return l === "en" ? "en" : "fr";
+    }
+    return langCache;
   }
 
   function safeParse(k, fallback) {

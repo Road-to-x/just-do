@@ -1110,27 +1110,37 @@ $('#legend').onclick = e => {
 
 /* ===== Info-bulle ===== */
 const tip = $('#tip');
+/* Contenu et largeur de l'info-bulle gardes tant que la case survolee
+   ne change pas (evite une mise en page a chaque mouvement) */
+let tipKey = '', tipW = 0;
 $('#heat').addEventListener('mousemove', e => {
   const c = e.target.closest('.cell[data-k]');
-  if (!c) { tip.style.opacity = 0; return; }
-  const k = c.dataset.k, r = data[cur][k], tr = TRACKERS[cur];
-  const line = r ? escHTML(valueText(tr, r)) : t('noEntry');
-  tip.innerHTML =
-    `<b>${escHTML(longDate(parseISO(k)))}</b>\n${line}`;
+  if (!c) { tip.style.opacity = 0; tipKey = ''; return; }
+  const k = c.dataset.k;
+  if (tipKey !== cur + '|' + k) {
+    const r = data[cur][k], tr = TRACKERS[cur];
+    const line = r ? escHTML(valueText(tr, r)) : t('noEntry');
+    tip.innerHTML =
+      `<b>${escHTML(longDate(parseISO(k)))}</b>\n${line}`;
+    tipKey = cur + '|' + k;
+    tipW = tip.offsetWidth;
+  }
   tip.style.opacity = 1;
   const x = Math.min(
-    e.clientX + 14, innerWidth - tip.offsetWidth - 8
+    e.clientX + 14, innerWidth - tipW - 8
   );
   tip.style.left = Math.max(8, x) + 'px';
   tip.style.top = (e.clientY + 16) + 'px';
 });
 $('#heat').addEventListener('mouseleave', () => {
   tip.style.opacity = 0;
+  tipKey = '';
 });
 $('#heat').addEventListener('click', e => {
   const c = e.target.closest('.cell[data-k]');
   if (c && !c.disabled) {
     tip.style.opacity = 0;
+    tipKey = '';
     openEntry(c.dataset.k);
   }
 });

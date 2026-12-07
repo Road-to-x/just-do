@@ -16,6 +16,10 @@
   var rm = window.matchMedia
     ? window.matchMedia('(prefers-reduced-motion: reduce)')
     : null;
+  /* Taille du halo, identique a fx.css (150 px au doigt, 120 sinon) */
+  var coarse = window.matchMedia
+    ? window.matchMedia('(pointer: coarse)')
+    : null;
 
   function off() {
     if (rm && rm.matches) return true;
@@ -43,7 +47,7 @@
     next = (next + 1) % POOL;
     if (typeof d.el.animate !== 'function') return;
     if (d.anim) d.anim.cancel();
-    var s = d.el.offsetWidth || 120;
+    var s = coarse && coarse.matches ? 150 : 120;
     var px = x - s / 2;
     var py = y - s / 2;
     var pos = 'translate3d(' + px + 'px,' + py + 'px,0) ';
