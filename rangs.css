@@ -899,3 +899,26 @@
     height: 82px;
   }
 }
+
+
+/* Mode Performance : illustrations figees, sans filtre ni boucle */
+html.perf-mode #ranks-view *,
+html.perf-mode #ranks-view *::before,
+html.perf-mode #ranks-view *::after,
+html.perf-mode .rk-chip *,
+html.perf-mode .rk-chip *::before,
+html.perf-mode .rk-chip *::after {
+  animation: none !important;
+}
+
+html.perf-mode .rk-svg,
+html.perf-mode .s6-star {
+  filter: none;
+}
+
+/* sans boucle, la 2e phase se superposerait a la 1re : on la masque */
+html.perf-mode .s2-tired,
+html.perf-mode .s3-study,
+html.perf-mode .s6-fall {
+  opacity: 0;
+}

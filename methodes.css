@@ -172,7 +172,7 @@
   width: 4px;
   border-radius: 999px;
   background: linear-gradient(180deg, #fff, var(--acc));
-  box-shadow: 0 0 14px var(--acc);
+  box-shadow: 0 0 16px var(--acc);
   animation: mPulseBar 2.8s ease-in-out infinite;
 }
 
@@ -197,9 +197,10 @@
   100% { transform: translateX(320%) skewX(-20deg); }
 }
 
+/* Lueur fixe (box-shadow du ::before) : seule l'opacite pulse */
 @keyframes mPulseBar {
-  0%, 100% { opacity: 0.75; box-shadow: 0 0 10px var(--acc); }
-  50% { opacity: 1; box-shadow: 0 0 20px var(--acc); }
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
 }
 
 .m-prin-k {
@@ -596,4 +597,12 @@
   .mi-in p {
     padding: 2px 16px 16px 16px;
   }
+}
+
+
+/* Mode Performance : animations d'entree et boucles coupees */
+html.perf-mode .meth-wrap *,
+html.perf-mode .meth-wrap *::before,
+html.perf-mode .meth-wrap *::after {
+  animation: none !important;
 }
