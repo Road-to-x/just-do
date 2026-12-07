@@ -27,7 +27,6 @@ const ASSETS = [
   './mobile.js',
   './fx.js',
   './logo-square.png',
-  './logo.jpg',
   './manifest.json'
 ];
 
@@ -46,42 +45,22 @@ self.addEventListener('activate', e => {
   );
 });
 
-/* Reseau d'abord, mais si le reseau met plus de NET_TIMEOUT ms a
-   repondre et qu'une copie existe, on sert la copie. La reponse
-   reseau finit quand meme de mettre le cache a jour en arriere-plan. */
-const NET_TIMEOUT = 3000;
-
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-
-  const net = fetch(req, { cache: 'no-cache' }).then(res => {
-    if (res.ok) {
-      const copy = res.clone();
-      return caches.open(CACHE_NAME)
-        .then(c => c.put(req, copy))
-        .catch(() => {})
-        .then(() => res);
-    }
-    return res;
-  });
-  const fromCache = () => caches.match(req, { ignoreSearch: true });
-
-  e.respondWith(new Promise(resolve => {
-    let done = false;
-    const give = r => { if (!done && r) { done = true; resolve(r); } };
-    const timer = setTimeout(() => { fromCache().then(give); }, NET_TIMEOUT);
-    net.then(res => {
-      clearTimeout(timer);
-      give(res);
-    }).catch(() => {
-      clearTimeout(timer);
-      fromCache().then(c => give(c || Response.error()));
-    });
-  }));
-  e.waitUntil(net.catch(() => {}));
+  e.respondWith(
+    fetch(req, { cache: 'no-cache' })
+      .then(res => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(c => c.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req, { ignoreSearch: true }))
+  );
 });
 
 /* fin de sw.js */
