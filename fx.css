@@ -21,7 +21,6 @@
     rgba(154, 164, 255, 0) 70%);
   opacity: 0;
   transform: translate3d(-300px, -300px, 0) scale(.2);
-  will-change: transform, opacity;
 }
 
 @media (pointer: coarse) {

@@ -216,7 +216,6 @@ dialog::backdrop { animation: bdIn .28s ease; }
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     box-shadow: 0 14px 24px -18px rgba(0, 0, 0, .9);
-    will-change: transform;
     transition: transform .34s var(--out);
   }
 
