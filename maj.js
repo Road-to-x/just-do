@@ -1,6 +1,8 @@
 /* ==========================================================================
-   Just do - Fenetre des nouveautes (v1.1.0)
+   Just do - Fenetre des nouveautes (v1.2.0)
    S'affiche une seule fois par version publiee.
+   Fenetre "Rejoins-nous" (Discord) : une seule fois, a la 2e visite,
+   jamais pendant la meme visite que les nouveautes.
    Pour annoncer une version : ajoute un bloc en HAUT de NOTES.
    ========================================================================== */
 (function () {
@@ -11,38 +13,44 @@
 
   var NOTES = [
     {
-      v: '1.1.0',
+      v: '1.2.0',
       fr: {
-        title: 'Accueil, planning et fluidité',
+        title: 'Ton emploi du temps devient ton plan',
         items: [
-          'Nouvel écran d\'accueil : toutes tes applications au même ' +
-          'endroit.',
-          'Planifier la discipline refaite : l\'app te propose des ' +
-          'plages de concentration selon ton rythme, et c\'est toi ' +
-          'qui écris tes tâches.',
-          'Ta semaine type se répète chaque semaine. Tu peux modifier ' +
-          'une plage, ou la retirer pour une seule journée.',
-          'Les journées s\'affichent en pile de cartes que tu fais ' +
-          'glisser.',
-          'Animations plus fluides et retour visuel au toucher.',
-          'Sur mobile : glisser pour changer de page, et barre du ' +
-          'haut qui se masque quand tu défiles.',
-          'Mode Performance respecté par tous les nouveaux effets.'
+          'Planifier la discipline : prends ton emploi du temps en ' +
+          'photo (ou importe le fichier .ics de Pronote / ton ENT). ' +
+          'L\'app repère tes cours, tu vérifies.',
+          'Elle construit ta journée du réveil au coucher autour de tes ' +
+          'cours : repas, trajets, sport, loisirs et plages de révision.',
+          'Trois vues : Jour, Semaine et Mois. Navigue sur n\'importe ' +
+          'quelle date, même les semaines suivantes.',
+          'Programme des tâches à l\'avance pour n\'importe quel jour, ' +
+          'puis coche-les ou barre-les.',
+          'Un tuto animé explique tout : bouton « Tuto » dans Planifier.',
+          'Nouvel écran d\'accueil, changements de page plus rapides, ' +
+          'pages qui glissent dans le sens de l\'onglet.',
+          'Paramètres : sauvegarde et restauration de ta progression ' +
+          'dans un fichier, et page de confidentialité.'
         ]
       },
       en: {
-        title: 'Home, planning and smoothness',
+        title: 'Your timetable becomes your plan',
         items: [
-          'New home screen: all your apps in one place.',
-          'Plan Discipline rebuilt: the app suggests focus blocks ' +
-          'that fit your rhythm, and you write your own tasks.',
-          'Your typical week repeats every week. You can edit a ' +
-          'block, or remove it for a single day.',
-          'Days are shown as a stack of cards you can swipe.',
-          'Smoother animations and visual feedback when you touch.',
-          'On mobile: swipe to change page, and the top bar hides ' +
-          'when you scroll.',
-          'Performance Mode is respected by every new effect.'
+          'Plan your discipline: snap a photo of your timetable (or ' +
+          'import an .ics calendar file). The app finds your classes, ' +
+          'you check them.',
+          'It builds your day from waking up to bedtime around your ' +
+          'classes: meals, commute, workouts, free time and study blocks.',
+          'Three views: Day, Week and Month. Browse any date, including ' +
+          'the weeks ahead.',
+          'Schedule tasks in advance for any day, then tick them off or ' +
+          'strike them out.',
+          'An animated tutorial explains everything: "Tutorial" button ' +
+          'in Plan.',
+          'New home screen, faster page changes, pages slide in the ' +
+          'direction of the tab.',
+          'Settings: back up and restore your progress to a file, and a ' +
+          'privacy page.'
         ]
       }
     }
@@ -215,9 +223,98 @@
     if (seen === null) seen = '1.0.1';
 
     var list = pendingList(seen);
-    if (!list.length) return;
+    if (!list.length) { maybeDiscord(); return; }
     waitThenShow(list, latest);
   }
+
+  /* ---------- Rejoins-nous (Discord) ---------- */
+  var K_DC = 'justdo-discord-seen';
+  var DC = {
+    fr: {
+      kicker: 'Communauté', title: 'Tu n\'es pas seul à te discipliner',
+      text: 'Des centaines d\'élèves ambitieux partagent leurs routines, ' +
+        'leurs plannings et se motivent chaque jour sur le Discord Just do.',
+      go: 'Rejoindre le Discord', later: 'Plus tard'
+    },
+    en: {
+      kicker: 'Community', title: 'You are not alone in this',
+      text: 'Hundreds of ambitious students share their routines and ' +
+        'schedules and push each other every day on the Just do Discord.',
+      go: 'Join the Discord', later: 'Later'
+    }
+  };
+
+  function visitCount() {
+    try {
+      var v = JSON.parse(localStorage.getItem('justdo-visits') || 'null');
+      return v && typeof v.count === 'number' ? v.count : 0;
+    } catch (e) { return 0; }
+  }
+
+  function maybeDiscord() {
+    try { if (localStorage.getItem(K_DC)) return; } catch (e) { return; }
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries++;
+      /* app.js compte les visites au demarrage : on attend l'app */
+      if (canShow() && !overlay) {
+        clearInterval(timer);
+        if (visitCount() < 2) return;
+        try { localStorage.setItem(K_DC, String(Date.now())); } catch (e) {}
+        showDiscord();
+      } else if (tries >= 20) {
+        clearInterval(timer);
+      }
+    }, 1500);
+  }
+
+  function showDiscord() {
+    if (overlay) return;
+    var L = lang();
+    var tx = DC[L];
+    var url = window.JUSTDO_DISCORD_URL || 'https://discord.gg/Gderw6Pk76';
+    overlay = document.createElement('div');
+    overlay.id = 'maj-ov';
+    overlay.className = 'maj-ov maj-dc';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'maj-title');
+    overlay.innerHTML =
+      '<div class="maj-card">' +
+      '<div class="maj-ico">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+      '<path d="M8 17c-2.5-.6-4-1.6-4-1.6.2-3.8 1.3-7 2.6-9.1C8 5.6 9.5 5 ' +
+      '9.5 5l.5 1.2h4l.5-1.2s1.5.6 2.9 1.3c1.3 2.1 2.4 5.3 2.6 9.1 0 0-1.5 ' +
+      '1-4 1.6l-1-1.8"/><path d="M9 16.2c1.9.6 4.1.6 6 0"/>' +
+      '<circle cx="9.5" cy="12" r="1.2"/><circle cx="14.5" cy="12" r="1.2"/>' +
+      '</svg></div>' +
+      '<div class="maj-kicker">' + esc(tx.kicker) + '</div>' +
+      '<h3 id="maj-title" class="maj-title">' + esc(tx.title) + '</h3>' +
+      '<p class="maj-dc-text">' + esc(tx.text) + '</p>' +
+      '<button type="button" class="primary maj-ok" id="maj-ok">' +
+      esc(tx.go) + '</button>' +
+      '<button type="button" class="ghost maj-later" id="maj-later">' +
+      esc(tx.later) + '</button>' +
+      '</div>';
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay) close();
+    });
+    var ok = overlay.querySelector('#maj-ok');
+    ok.addEventListener('click', function () {
+      window.open(url, '_blank', 'noopener');
+      close();
+    });
+    overlay.querySelector('#maj-later').addEventListener('click', close);
+    document.addEventListener('keydown', onKey);
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        if (overlay) overlay.classList.add('show');
+        try { ok.focus({ preventScroll: true }); } catch (e) {}
+      });
+    });
+  }
+  window.discordShow = showDiscord;
 
   /* Pour tester dans la console : majShow() */
   window.majShow = function () {

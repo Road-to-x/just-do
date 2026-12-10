@@ -1,9 +1,9 @@
 /* ====================================================================
-   Just do - Service Worker (v1.1.0)
+   Just do - Service Worker (v1.2.0)
    Réseau d'abord : on demande toujours le fichier au serveur,
    la copie du cache ne sert que hors ligne.
    ==================================================================== */
-const CACHE_NAME = 'justdo-cache-v1.1.0-r1';
+const CACHE_NAME = 'justdo-cache-v1.2.0-r1';
 const ASSETS = [
   './',
   './index.html',
@@ -11,11 +11,11 @@ const ASSETS = [
   './methodes.css',
   './rangs.css',
   './compte.css',
+  './ui.css',
   './planning.css',
   './accueil.css',
   './maj.css',
   './anim.css',
-  './fx.css',
   './app.js',
   './pomodoro.js',
   './methodes.js',
@@ -26,6 +26,9 @@ const ASSETS = [
   './maj.js',
   './mobile.js',
   './fx.js',
+  './edt.js',
+  './tuto.html',
+  './confidentialite.html',
   './logo-square.png',
   './manifest.json'
 ];

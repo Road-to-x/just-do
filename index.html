@@ -13,20 +13,21 @@
 <title>Just do</title>
 <link rel="icon" href="logo-square.png">
 <link rel="apple-touch-icon" id="apple-icon" href="logo-square.png">
-<link rel="manifest" href="manifest.json?v=1.1.0">
-<link rel="stylesheet" href="style.css?v=1.1.0">
-<link rel="stylesheet" href="methodes.css?v=1.1.0">
-<link rel="stylesheet" href="rangs.css?v=1.1.0">
-<link rel="stylesheet" href="compte.css?v=1.1.0">
-<link rel="stylesheet" href="planning.css?v=1.1.0">
-<link rel="stylesheet" href="accueil.css?v=1.1.0">
-<link rel="stylesheet" href="maj.css?v=1.1.0">
-<link rel="stylesheet" href="anim.css?v=1.1.0">
-<link rel="stylesheet" href="fx.css?v=1.1.0">
+<link rel="manifest" href="manifest.json?v=1.2.0">
+<link rel="stylesheet" href="style.css?v=1.2.0">
+<link rel="stylesheet" href="methodes.css?v=1.2.0">
+<link rel="stylesheet" href="rangs.css?v=1.2.0">
+<link rel="stylesheet" href="compte.css?v=1.2.0">
+<link rel="stylesheet" href="ui.css?v=1.2.0">
+<link rel="stylesheet" href="planning.css?v=1.2.0">
+<link rel="stylesheet" href="accueil.css?v=1.2.0">
+<link rel="stylesheet" href="maj.css?v=1.2.0">
+<link rel="stylesheet" href="anim.css?v=1.2.0">
 <script data-goatcounter="https://roadtox.goatcounter.com/count"
   async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
+<div id="amb" aria-hidden="true"><i class="on"></i><i></i></div>
 
 <div id="lang-screen" class="lang-screen hidden">
   <div class="logo logo-lg"></div>
@@ -89,7 +90,7 @@
       </div>
     </nav>
 
-    <div class="ver">v1.1.0</div>
+    <div class="ver">v1.2.0</div>
   </aside>
 
   <main>
@@ -125,6 +126,7 @@
   <button id="fab" class="fab primary" data-t="fab"></button>
 
   <nav id="tabbar">
+    <span class="tb-ind" aria-hidden="true"></span>
     <button data-go="home">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M3 11l9-8 9 8"/>
@@ -184,20 +186,20 @@
   <div id="tip"></div>
 </div>
 
-<script src="app.js?v=1.1.0"></script>
-<script src="pomodoro.js?v=1.1.0"></script>
-<script src="methodes.js?v=1.1.0"></script>
-<script src="rangs.js?v=1.1.0"></script>
-<script src="compte.js?v=1.1.0"></script>
-<script src="planning.js?v=1.1.0"></script>
-<script src="accueil.js?v=1.1.0"></script>
-<script src="maj.js?v=1.1.0"></script>
-<script src="mobile.js?v=1.1.0"></script>
-<script src="fx.js?v=1.1.0"></script>
+<script src="app.js?v=1.2.0"></script>
+<script src="pomodoro.js?v=1.2.0"></script>
+<script src="methodes.js?v=1.2.0"></script>
+<script src="rangs.js?v=1.2.0"></script>
+<script src="compte.js?v=1.2.0"></script>
+<script src="planning.js?v=1.2.0"></script>
+<script src="accueil.js?v=1.2.0"></script>
+<script src="maj.js?v=1.2.0"></script>
+<script src="mobile.js?v=1.2.0"></script>
+<script src="fx.js?v=1.2.0"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js?v=1.1.0')
+    navigator.serviceWorker.register('sw.js?v=1.2.0')
       .catch(() => {});
   });
 }
