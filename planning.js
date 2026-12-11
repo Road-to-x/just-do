@@ -1666,7 +1666,7 @@
     if (edtLoading) return edtLoading;
     edtLoading = new Promise((res, rej) => {
       const s = document.createElement('script');
-      s.src = 'edt.js?v=1.2.0';
+      s.src = 'edt.js?v=1.2.1';
       s.onload = () => (window.JustDoEDT ? res(window.JustDoEDT) : rej(new Error('edt')));
       s.onerror = () => { edtLoading = null; rej(new Error('edt')); };
       document.head.appendChild(s);
@@ -1731,7 +1731,9 @@
     if (!file) return;
     const rd = new FileReader();
     rd.onload = () => {
-      loadEDT().then((E) => {
+      const ld = loadEDT();
+      if (window.JustDoLoader) window.JustDoLoader.track(ld);
+      ld.then((E) => {
         const res = E.fromICS(String(rd.result || ''));
         if (!res.classes.length) {
           toast(t('Aucun cours trouvé dans ce fichier.', 'No classes found in this file.'));

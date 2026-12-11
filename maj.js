@@ -13,6 +13,31 @@
 
   var NOTES = [
     {
+      v: '1.2.1',
+      fr: {
+        title: 'Amélioration de la file d\'attente',
+        items: [
+          'Au lancement : le serpent qui tente d\'avaler sa queue. ' +
+          'Break the cycle.',
+          'Quand la connexion traîne : Sisyphe pousse son rocher. Rien ' +
+          'ne s\'affiche si tout est instantané.',
+          'Sisyphe (rang Obsession) tourne désormais en fond de l\'app, ' +
+          'pour te rappeler l\'effort.'
+        ]
+      },
+      en: {
+        title: 'Better waiting screens',
+        items: [
+          'On launch: the snake trying to swallow its own tail. Break ' +
+          'the cycle.',
+          'When the connection lags: Sisyphus pushes his boulder. ' +
+          'Nothing shows when everything is instant.',
+          'Sisyphus (Obsession rank) now turns in the app background, ' +
+          'a reminder of the effort.'
+        ]
+      }
+    },
+    {
       v: '1.2.0',
       fr: {
         title: 'Ton emploi du temps devient ton plan',
