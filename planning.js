@@ -731,11 +731,14 @@
         "et c'est parti.", 'Snap a photo: the app finds your classes. ' +
         'You check them, and you are set.') + '</p>' +
       '<div class="pl-hero-acts">' +
-      '<label class="pl-big pl-big-main">' + ICO.cam + '<span><b>' +
-      t('Prendre en photo', 'Take a photo') + '</b><small>' +
-      t('Caméra arrière', 'Back camera') + '</small></span>' +
+      '<label class="pl-shoot"><span class="pl-shoot-ico">' + ICO.cam +
+      '</span><span class="pl-shoot-txt"><b>' +
+      t('Prendre mon emploi du temps en photo', 'Snap my timetable') +
+      '</b><small>' + t("L'app repère tes cours toute seule",
+        'The app finds your classes by itself') + '</small></span>' +
       '<input type="file" accept="image/*" capture="environment" ' +
       'data-in="photo" hidden></label>' +
+      '<p class="pl-or">' + t('ou', 'or') + '</p>' +
       '<label class="pl-big">' + ICO.img + '<span><b>' +
       t('Importer une image', 'Import an image') + '</b><small>' +
       t('Capture, PDF converti...', 'Screenshot, scan...') + '</small></span>' +
@@ -822,7 +825,11 @@
       (n > 1 ? t('cours', 'classes') : t('cours', 'class')) + '</span>' +
       (n ? '<button type="button" class="pl-link" data-act="clearDraft">' +
         t('Tout effacer', 'Clear all') + '</button>' : '') +
-      '<label class="pl-link">' + t('Reprendre une photo', 'Retake photo') +
+      '<label class="pl-shoot sm">' + ICO.cam + '<b>' +
+      t('Reprendre en photo', 'Retake photo') + '</b>' +
+      '<input type="file" accept="image/*" capture="environment" ' +
+      'data-in="photo" hidden></label>' +
+      '<label class="pl-link">' + t('Importer une image', 'Import an image') +
       '<input type="file" accept="image/*" data-in="photo" hidden></label>' +
       '<label class="pl-link">' + t('Importer .ics', 'Import .ics') +
       '<input type="file" accept=".ics,text/calendar" data-in="ics" hidden></label>' +
@@ -1005,6 +1012,10 @@
       '<div class="pl-tools">' +
       btn('addTask', t('Tâche', 'Task'), ICO.plus, 'pl-btn-primary') +
       btn('editTT', t('Mon emploi du temps', 'My timetable'), ICO.cal, '') +
+      '<label class="pl-shoot sm" title="' + t('Prendre mon emploi du temps ' +
+        'en photo', 'Snap my timetable') + '">' + ICO.cam + '<b>' +
+      t('Photo EDT', 'Snap timetable') + '</b><input type="file" ' +
+      'accept="image/*" capture="environment" data-in="photo" hidden></label>' +
       btn('rhythm', t('Ma journée type', 'My typical day'), ICO.tune, '') +
       btn('repropose', t('Re-proposer les plages', 'Re-suggest blocks'),
         ICO.spark, 'pl-btn-ghost') +
@@ -1079,11 +1090,14 @@
     return '<li class="pl-ev t-' + s.type + (done ? ' is-done' : '') +
       (state.now ? ' is-now' : '') + (state.past ? ' is-past' : '') +
       (s.type === 'school' ? ' is-class' : '') + '" style="--c:' + colOf(s) +
-      '" data-s="' + s.start + '" data-e="' + (isBed ? s.start : s.end) + '">' +
+      '" data-s="' + s.start + '" data-e="' + (isBed ? s.start : s.end) + '"' +
+      (state.now ? ' data-now' : '') + '>' +
       '<div class="pl-ev-time"><b>' + toHHMM(s.start) + '</b>' +
       (isBed ? '' : '<span>' + toHHMM(s.end) + '</span>') + '</div>' +
       '<div class="pl-ev-card"><button type="button" class="pl-ev-main" ' +
       'data-act="slot" data-k="' + k + '" data-id="' + esc(s.id) + '">' +
+      (state.now ? '<span class="pl-ev-badge"><i class="pl-live" ' +
+        'aria-hidden="true"></i>' + t('Maintenant', 'Now') + '</span>' : '') +
       '<span class="pl-ev-title">' + esc(s.title || typeLabel(s.type)) +
       '</span><span class="pl-ev-sub">' + sub.join(' · ') + '</span>' +
       '</button>' + tick + items +
@@ -1091,6 +1105,72 @@
         'transform:scaleX(' + state.ratio.toFixed(3) + ')"></i></div>' : '') +
       '</div></li>';
   }
+
+  /* ---------- Le moment qui correspond a l'heure exacte ---------- */
+  function currentMoment(slots, nm) {
+    if (!slots.length) return null;
+    const cur = slots.filter((s) => nm >= s.start && nm < s.end)
+      .sort((a, b) => (a.end - a.start) - (b.end - b.start))[0];
+    if (cur) return { kind: 'slot', s: cur };
+    const next = slots.find((s) => s.start > nm) || null;
+    if (nm < slots[0].start) return { kind: 'before', next: next };
+    if (!next) return { kind: 'after', next: null };
+    return { kind: 'free', next: next };
+  }
+
+  function nowText(m, nm) {
+    if (!m) return { lab: '', title: '', sub: '', p: 0 };
+    if (m.kind === 'slot') {
+      const s = m.s;
+      const left = s.end - nm;
+      return {
+        lab: t('En ce moment', 'Right now'),
+        title: s.title || typeLabel(s.type),
+        sub: (s.room ? s.room + ' · ' : '') + t('encore ', '') + fmtDur(left) +
+          t('', ' left') + ' · ' + t("jusqu'à ", 'until ') + toHHMM(s.end),
+        p: Math.round((nm - s.start) / Math.max(1, s.end - s.start) * 100)
+      };
+    }
+    if (m.kind === 'free') {
+      return {
+        lab: t('En ce moment', 'Right now'),
+        title: t('Temps libre', 'Free time'),
+        sub: t('Ensuite : ', 'Next: ') + (m.next.title || typeLabel(m.next.type)) +
+          t(' à ', ' at ') + toHHMM(m.next.start) + ' · ' + t('dans ', 'in ') +
+          fmtDur(m.next.start - nm),
+        p: 0
+      };
+    }
+    if (m.kind === 'before') {
+      return {
+        lab: t('Ta journée commence', 'Your day starts'),
+        title: t('Avant ton réveil', 'Before you wake up'),
+        sub: (m.next ? (m.next.title || typeLabel(m.next.type)) + t(' à ', ' at ') +
+          toHHMM(m.next.start) : ''),
+        p: 0
+      };
+    }
+    return {
+      lab: t('Journée terminée', 'Day done'),
+      title: t('Repos', 'Rest'),
+      sub: t('Demain se prépare ce soir.', 'Tomorrow starts tonight.'),
+      p: 100
+    };
+  }
+
+  function nowBarHtml(m, nm) {
+    const x = nowText(m, nm);
+    return '<button type="button" class="pl-nowbar k-' + m.kind + '" ' +
+      'data-act="goNow" style="--c:' + (m.kind === 'slot' ? colOf(m.s) : '#9aa4ff') +
+      '"><span class="pl-nowbar-ring" style="--p:' + x.p + '"><b class="pl-nowbar-clock">' +
+      toHHMM(nm) + '</b></span><span class="pl-nowbar-txt"><small>' +
+      '<i class="pl-live" aria-hidden="true"></i>' + esc(x.lab) + '</small><b>' +
+      esc(x.title) + '</b><span class="pl-nowbar-sub">' + esc(x.sub) +
+      '</span></span>' + ICO.right + '</button>';
+  }
+
+  const nowLine = (nm) => '<li class="pl-nowline" aria-hidden="true">' +
+    '<span class="pl-nowline-t">' + toHHMM(nm) + '</span><i></i></li>';
 
   function dayHtml() {
     const date = ui.cursor;
@@ -1102,17 +1182,20 @@
     const tasks = tasksOn(date);
     const pr = progress(date, slots);
     const nm = isToday ? nowMin() : -1;
+    const mom = isToday ? currentMoment(slots, nm) : null;
+    let lineDone = !mom || mom.kind === 'slot';
     /* trous libres : entre la fin d'un creneau et le debut du suivant */
     let list = '';
     let cursor = null;
     slots.forEach((s) => {
+      if (!lineDone && s.start > nm) { list += nowLine(nm); lineDone = true; }
       if (cursor != null && s.start - cursor >= 30) {
         list += '<li class="pl-gap"><button type="button" data-act="addAt" ' +
           'data-k="' + k + '" data-s="' + cursor + '" data-e="' + s.start + '">' +
           '<span>' + t('Libre', 'Free') + ' · ' + fmtDur(s.start - cursor) +
           '</span>' + ICO.plus + '</button></li>';
       }
-      const now = isToday && nm >= s.start && nm < s.end && s.end - s.start < 600;
+      const now = !!(mom && mom.kind === 'slot' && mom.s === s);
       const past = (k < tk) || (isToday && nm >= s.end);
       list += slotRow(s, k, {
         now: now, past: past, future: future,
@@ -1120,6 +1203,7 @@
       });
       cursor = cursor == null ? s.end : Math.max(cursor, s.end);
     });
+    if (!lineDone) list += nowLine(nm);
 
     const pct = pr.total ? Math.round(pr.done / pr.total * 100) : 0;
     const timed = tasks.filter((x) => x.start != null)
@@ -1137,6 +1221,7 @@
       ' ' + (all.length > 1 ? t('tâches', 'tasks') : t('tâche', 'task')) +
       '</p></div><div class="pl-ring" style="--p:' + pct + '"><b>' + pct +
       '%</b></div></div>' +
+      (mom ? nowBarHtml(mom, nm) : '') +
       '<section class="pl-todo"><div class="pl-todo-head"><h4>' +
       t('À faire ce jour', 'To do this day') + '</h4>' +
       '<button type="button" class="pl-mini" data-act="addTask" data-k="' + k +
@@ -1153,6 +1238,34 @@
   }
 
   /* ---------- Vue Semaine ---------- */
+  function weekList(slots, k, isToday) {
+    const nm = nowMin();
+    const mom = isToday ? currentMoment(slots, nm) : null;
+    let lineDone = !mom || mom.kind === 'slot';
+    let h = '';
+    slots.forEach((s) => {
+      if (!lineDone && s.start > nm) { h += weekNow(nm); lineDone = true; }
+      const on = !!(mom && mom.kind === 'slot' && mom.s === s);
+      h += '<button type="button" class="pl-wev t-' + s.type +
+        (on ? ' is-now' : '') + (isToday && nm >= s.end ? ' is-past' : '') +
+        '" style="--c:' + colOf(s) + '" data-act="slot" data-k="' + k +
+        '" data-id="' + esc(s.id) + '">' + '<span>' + toHHMM(s.start) +
+        (on ? ' · ' + t('maintenant', 'now') : '') + '</span><b>' +
+        esc(s.title || typeLabel(s.type)) + '</b></button>';
+    });
+    if (!lineDone) h += weekNow(nm);
+    return h;
+  }
+  const weekNow = (nm) => '<div class="pl-wnow" aria-hidden="true"><span>' +
+    toHHMM(nm) + '</span><i></i></div>';
+  /* semaine : on redessine seulement si le creneau en cours a change */
+  function weekNowTick(r) {
+    const col = r.querySelector('.pl-wcol.is-today .pl-wlist');
+    if (!col) return;
+    const slots = slotsOn(day0()).filter((s) => !(s.type === 'sleep' && s.gen));
+    col.innerHTML = weekList(slots, todayKey(), true);
+  }
+
   function weekHtml() {
     const a = weekStart(ui.cursor);
     const tk = todayKey();
@@ -1174,11 +1287,7 @@
           'data-act="openDay" data-k="' + k + '">' + tasks.filter((x) => x.done)
           .length + '/' + tasks.length + ' ' + t('tâches', 'tasks') + '</button>'
           : '') +
-        '<div class="pl-wlist">' + slots.map((s) => '<button type="button" ' +
-          'class="pl-wev t-' + s.type + '" style="--c:' + colOf(s) + '" ' +
-          'data-act="slot" data-k="' + k + '" data-id="' + esc(s.id) + '">' +
-          '<span>' + toHHMM(s.start) + '</span><b>' + esc(s.title ||
-            typeLabel(s.type)) + '</b></button>').join('') + '</div>' +
+        '<div class="pl-wlist">' + weekList(slots, k, k === tk) + '</div>' +
         '<button type="button" class="pl-wadd" data-act="addTask" data-k="' + k +
         '" aria-label="' + t('Ajouter une tâche', 'Add a task') + '">' +
         ICO.plus + '</button></div>';
@@ -1248,13 +1357,15 @@
   function afterBoard(r) {
     ui.dir = 'u';
     if (D.view === 'day' && dkey(ui.cursor) === todayKey()) {
-      const now = r.querySelector('.pl-ev.is-now');
-      if (now && now.getBoundingClientRect().top > window.innerHeight * .7) {
-        requestAnimationFrame(() => {
-          const y = now.getBoundingClientRect().top + window.scrollY -
-            window.innerHeight * .35;
-          window.scrollTo({ top: Math.max(0, y), behavior: calm() ? 'auto' : 'smooth' });
-        });
+      if (ui.lastNowDay !== todayKey()) {
+        ui.lastNowDay = todayKey();
+        const now = r.querySelector('.pl-ev.is-now, .pl-nowline');
+        if (now) {
+          const b = now.getBoundingClientRect();
+          if (b.top < 70 || b.bottom > window.innerHeight * .85) {
+            requestAnimationFrame(() => scrollToNow(r));
+          }
+        }
       }
     }
     if (D.view === 'week') {
@@ -1266,25 +1377,49 @@
     }
   }
 
+  function scrollToNow(r) {
+    const now = r.querySelector('.pl-ev.is-now, .pl-nowline');
+    if (!now) return;
+    const y = now.getBoundingClientRect().top + window.scrollY -
+      window.innerHeight * .32;
+    window.scrollTo({ top: Math.max(0, y), behavior: calm() ? 'auto' : 'smooth' });
+  }
+
   /* toutes les 30 s : creneau en cours / passe sans tout redessiner */
   function tickNow() {
     const r = root();
     if (!r || r.classList.contains('hidden') || r.offsetParent === null) return;
-    if (screenNow() !== 'board' || D.view !== 'day') return;
+    if (screenNow() !== 'board') return;
+    if (D.view === 'week') { weekNowTick(r); return; }
+    if (D.view !== 'day') return;
     if (dkey(ui.cursor) !== todayKey()) return;
     const nm = nowMin();
-    let changed = false;
-    r.querySelectorAll('.pl-ev').forEach((el) => {
+    const slots = slotsOn(ui.cursor);
+    const mom = currentMoment(slots, nm);
+    const want = mom && mom.kind === 'slot' ? mom.s.start + '-' + mom.s.end : '';
+    const el = r.querySelector('.pl-ev[data-now]');
+    const have = el ? el.getAttribute('data-s') + '-' + el.getAttribute('data-e') : '';
+    const bar = r.querySelector('.pl-nowbar');
+    if (want !== have || !bar || (mom && !bar.classList.contains('k-' + mom.kind))) {
+      render();
+      return;
+    }
+    r.querySelectorAll('.pl-ev').forEach((ev) => {
+      ev.classList.toggle('is-past', nm >= +ev.getAttribute('data-e'));
+    });
+    if (el) {
       const s = +el.getAttribute('data-s');
       const e = +el.getAttribute('data-e');
-      const now = nm >= s && nm < e && e - s < 600;
-      if (el.classList.contains('is-now') !== now) changed = true;
-      el.classList.toggle('is-past', nm >= e);
-      const bar = el.querySelector('.pl-ev-now i');
-      if (now && bar) bar.style.transform = 'scaleX(' +
-        ((nm - s) / Math.max(1, e - s)).toFixed(3) + ')';
-    });
-    if (changed) render();
+      const b = el.querySelector('.pl-ev-now i');
+      if (b) b.style.transform = 'scaleX(' + ((nm - s) / Math.max(1, e - s)).toFixed(3) + ')';
+    }
+    const x = nowText(mom, nm);
+    const q = (sel) => bar.querySelector(sel);
+    q('.pl-nowbar-clock').textContent = toHHMM(nm);
+    q('.pl-nowbar-sub').textContent = x.sub;
+    q('.pl-nowbar-ring').style.setProperty('--p', x.p);
+    const lt = r.querySelector('.pl-nowline-t');
+    if (lt) lt.textContent = toHHMM(nm);
   }
 
 
@@ -1666,7 +1801,7 @@
     if (edtLoading) return edtLoading;
     edtLoading = new Promise((res, rej) => {
       const s = document.createElement('script');
-      s.src = 'edt.js?v=1.2.1';
+      s.src = 'edt.js?v=1.2.2';
       s.onload = () => (window.JustDoEDT ? res(window.JustDoEDT) : rej(new Error('edt')));
       s.onerror = () => { edtLoading = null; rej(new Error('edt')); };
       document.head.appendChild(s);
@@ -1808,6 +1943,7 @@
       }
       case 'prev': go(-1); break;
       case 'next': go(1); break;
+      case 'goNow': scrollToNow(root()); break;
       case 'today':
         ui.dir = dkey(ui.cursor) > todayKey() ? 'l' : 'r';
         ui.cursor = day0();
@@ -2089,6 +2225,7 @@
     /* nouvelle visite : on revient sur aujourd'hui */
     if (!ui.screen) ui.cursor = day0();
     ui.dir = 'u';
+    ui.lastNowDay = null;
     render();
   }
 

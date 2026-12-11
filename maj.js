@@ -13,6 +13,31 @@
 
   var NOTES = [
     {
+      v: '1.2.2',
+      fr: {
+        title: 'Ce que tu dois faire, maintenant',
+        items: [
+          'Planifier met en avant le moment qui correspond à l\'heure ' +
+          'exacte : bandeau « En ce moment », carte en surbrillance et ' +
+          'ligne de l\'heure dans ta journée et ta semaine.',
+          'Le bouton « Prendre mon emploi du temps en photo » est ' +
+          'bien plus visible, et accessible depuis ton planning.',
+          'Nouvelle pub « Break the cycle » : Paramètres, en bas.'
+        ]
+      },
+      en: {
+        title: 'What to do, right now',
+        items: [
+          'The planner highlights what matches the current time: a ' +
+          '"Right now" banner, a highlighted card and a time line in ' +
+          'your day and week.',
+          'The "Snap my timetable" button is much easier to find, ' +
+          'including from your planner.',
+          'New "Break the cycle" ad: Settings, at the bottom.'
+        ]
+      }
+    },
+    {
       v: '1.2.1',
       fr: {
         title: 'Amélioration de la file d\'attente',
