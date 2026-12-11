@@ -575,7 +575,6 @@ function renderSettings() {
     '<p class="st-links">' +
     `<a href="tuto.html?lang=${lang}">${escHTML(L('Tuto Planifier', 'Plan tutorial'))}</a>` +
     `<a href="trailer.html?lang=${lang}">${escHTML(L('Bande-annonce', 'Trailer'))}</a>` +
-    `<a href="pub.html?lang=${lang}">${escHTML(L('Pub « Break the cycle »', '"Break the cycle" ad'))}</a>` +
     `<a href="confidentialite.html?lang=${lang}">${escHTML(L('Confidentialité', 'Privacy'))}</a>` +
     '</p>' +
     '</div>';

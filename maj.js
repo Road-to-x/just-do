@@ -21,8 +21,7 @@
           'exacte : bandeau « En ce moment », carte en surbrillance et ' +
           'ligne de l\'heure dans ta journée et ta semaine.',
           'Le bouton « Prendre mon emploi du temps en photo » est ' +
-          'bien plus visible, et accessible depuis ton planning.',
-          'Nouvelle pub « Break the cycle » : Paramètres, en bas.'
+          'bien plus visible, et accessible depuis ton planning.'
         ]
       },
       en: {
@@ -32,8 +31,7 @@
           '"Right now" banner, a highlighted card and a time line in ' +
           'your day and week.',
           'The "Snap my timetable" button is much easier to find, ' +
-          'including from your planner.',
-          'New "Break the cycle" ad: Settings, at the bottom.'
+          'including from your planner.'
         ]
       }
     },
