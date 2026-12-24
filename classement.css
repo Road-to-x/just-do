@@ -38,7 +38,7 @@
 .lb-note { color: var(--mut); font-size: 14px; padding: 6px 2px; }
 .lb-link { color: var(--acc); font-weight: 650; text-decoration: underline; }
 
-.lb-list { list-style: none; display: grid; gap: 8px; }
+.lb-list { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .lb-mine { margin-top: 8px; }
 .lb-gap { text-align: center; color: var(--mut); letter-spacing: .3em; line-height: 1; }
 .lb-row {
@@ -159,6 +159,63 @@ button.primary.lb-danger { background: var(--r); color: #fff; box-shadow: none; 
 .lb-kick svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9;
   stroke-linecap: round; stroke-linejoin: round; }
 .lb-kick:hover, .lb-kick:active { color: var(--r); background: rgba(239, 75, 80, .1); }
+
+/* Toute la ligne ouvre le profil ; la corbeille de l'owner reste au-dessus */
+.lb-row { position: relative; }
+button.lb-who { text-align: left; align-items: flex-start; }
+button.lb-who b { max-width: 100%; }
+button.lb-who::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }
+button.lb-who:focus-visible { outline: none; }
+button.lb-who:focus-visible::after { outline: 2px solid var(--acc); outline-offset: 2px; }
+.lb-row:has(.lb-who:active) { border-color: color-mix(in srgb, var(--rc) 55%, transparent); }
+.lb-kick { position: relative; z-index: 1; }
+.lb-go { flex: none; width: 7px; height: 7px; margin: 0 2px 0 -2px; opacity: .45;
+  border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); }
+@media (hover: hover) {
+  .lb-row:hover { border-color: color-mix(in srgb, var(--rc) 45%, transparent); }
+}
+
+/* Fenetre : profil d'un joueur */
+.lb-pf { --rc: #8c8c96; text-align: center; }
+.lb-pf-art { width: 132px; height: 132px; margin: -4px auto 8px; }
+.lb-pf-art svg { width: 100%; height: 100%; }
+.lb-pf-who {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+.lb-pf-who small { font-size: 14px; font-weight: 500; color: var(--mut); }
+.lb-pf .lb-rk { font-size: 15px; margin-top: 2px; }
+.lb-pf-q { margin-top: 8px; font-size: 13.5px; line-height: 1.5; color: #b4b4c4; }
+.lb-pf-n { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 18px 0 16px; }
+.lb-pf-n div {
+  padding: 10px 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .03);
+  border: 1px solid var(--edge);
+}
+.lb-pf-n dt { font-size: 12px; font-weight: 600; color: var(--mut); }
+.lb-pf-n dd {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  font-variant-numeric: tabular-nums;
+}
+.lb-pf-n svg { width: 17px; height: 17px; fill: #ff8a3d; }
+.lb-pf-bar { height: 7px; border-radius: 99px; overflow: hidden; background: rgba(255, 255, 255, .07); }
+.lb-pf-bar i { display: block; height: 100%; border-radius: 99px; background: var(--rc); }
+.lb-pf-l { margin-top: 8px; font-size: 13.5px; font-weight: 600; }
+.lb-pf-k { margin-top: 6px; font-size: 13px; line-height: 1.5; color: #b4b4c4; }
+.lb-pf-f { margin-top: 14px; font-size: 12.5px; line-height: 1.6; color: var(--mut); }
+.lb-pf-x { width: 100%; min-height: 46px; margin-top: 16px; }
 
 /* Fenetre : poster */
 .lb-p { color: #c8c8d8; font-size: 14.5px; line-height: 1.55; margin-bottom: 18px; }

@@ -220,6 +220,11 @@
     return 0;
   }
 
+  /* Bonus de serie : +5 % par jour, x2 au plus */
+  function multOf(streak) {
+    return Math.min(2, +(1 + streak * 0.05).toFixed(2));
+  }
+
   function computeStats() {
     var prod = readHabitMap(["justdo-prod", "justdo-productivity"]);
     var sleep = readHabitMap(["justdo-sleep"]);
@@ -298,7 +303,7 @@
       }
     }
 
-    var mult = Math.min(2, +(1 + streak * 0.05).toFixed(2));
+    var mult = multOf(streak);
     var base = prodPts + sleepPts + gymPts + pomoPts;
     var total = Math.round(base * mult);
 
@@ -1088,11 +1093,16 @@
   window.rangsList = function () {
     var l = getLang();
     return RANKS.map(function (r) {
-      return { id: r.id, color: r.color, name: l === "en" ? r.en : r.fr };
+      return {
+        id: r.id, color: r.color, min: r.min,
+        name: l === "en" ? r.en : r.fr,
+        quote: l === "en" ? r.dEn : r.dFr
+      };
     });
   };
   window.rangsStats = function () { return computeStats(); };
   window.rangsArt = art;
+  window.rangsMult = multOf;
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", mountUI);

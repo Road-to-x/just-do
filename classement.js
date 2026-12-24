@@ -50,7 +50,14 @@
       kickBody: 'Sa ligne disparaît du classement. S\'il reposte, il ' +
         'reviendra marqué douteux, donc invisible pour les autres joueurs.',
       kickGo: 'Supprimer', kickOk: '{p} a été retiré du classement.',
-      doubt: 'douteux'
+      doubt: 'douteux',
+      place: 'Place', points: 'Points', streakT: 'Série', bonus: 'Bonus de série',
+      left: 'Encore {n} pts avant {r}', top: 'Dernier rang atteint',
+      kept: 'Son rang est acquis à vie. Ses points, eux, baissent quand la série s\'arrête.',
+      keptMe: 'Ton rang est acquis à vie. Tes points, eux, baissent quand la série s\'arrête.',
+      more: '{n} pts de plus que toi', less: '{n} pts de moins que toi',
+      same: 'Autant de points que toi',
+      seen: 'Rang mis à jour ', close: 'Fermer'
     },
     en: {
       title: 'Leaderboard', players: 'players', player: 'player',
@@ -89,7 +96,14 @@
       kickBody: 'Their row disappears from the leaderboard. If they post ' +
         'again, they come back flagged, so hidden from other players.',
       kickGo: 'Remove', kickOk: '{p} was removed from the leaderboard.',
-      doubt: 'suspicious'
+      doubt: 'suspicious',
+      place: 'Place', points: 'Points', streakT: 'Streak', bonus: 'Streak bonus',
+      left: '{n} pts to go before {r}', top: 'Highest rank reached',
+      kept: 'Their rank is kept for life. Points go down when the streak ends.',
+      keptMe: 'Your rank is kept for life. Points go down when the streak ends.',
+      more: '{n} pts more than you', less: '{n} pts less than you',
+      same: 'Same points as you',
+      seen: 'Rank updated ', close: 'Close'
     }
   };
   const lg = () => (localStorage.getItem('justdo-lang') === 'en' ? 'en' : 'fr');
@@ -151,9 +165,12 @@
       return a[0];
     });
   }
+  /* Ordre : le rang d'abord, les points ensuite. Un rang est acquis a vie
+     alors que les points baissent quand la serie casse (multiplicateur) :
+     trier par points seuls mettait un rang plus bas devant un plus haut. */
   function loadBoard0() {
     const u = me();
-    const top = api('leaderboard?' + SEL + '&order=points.desc,updated_at.asc&limit=' +
+    const top = api('leaderboard?' + SEL + '&order=rank_id.desc,points.desc,updated_at.asc&limit=' +
       LIMIT, { method: 'GET', headers: { Prefer: 'count=exact' } })
       .then((r) => {
         if (!r.ok) throw new Error('srv ' + r.status);
@@ -168,7 +185,9 @@
         { method: 'GET' }).then((r) => (r.ok ? r.json() : []))
         .then((mine) => {
           if (!mine[0]) return b;
-          return api('leaderboard?select=user_id&points=gt.' + (+mine[0].points || 0),
+          const rk = mine[0].rank_id | 0;
+          return api('leaderboard?select=user_id&or=(rank_id.gt.' + rk +
+            ',and(rank_id.eq.' + rk + ',points.gt.' + (+mine[0].points || 0) + '))',
             { method: 'HEAD', headers: { Prefer: 'count=exact' } })
             .then((r) => {
               const n = parseInt((r.headers.get('content-range') || '').split('/')[1], 10);
@@ -235,13 +254,14 @@
     return '<li class="lb-row' + (mine ? ' me' : '') + medal + (doubt ? ' flag' : '') +
       '" style="--rc:' + rk.color + ';--i:' + Math.min(pos, 12) + '">' +
       '<span class="lb-pos">' + (pos || '–') + '</span>' +
-      '<span class="lb-who"><b><span class="lb-name">' + esc(x.pseudo) + '</span>' +
+      '<button type="button" class="lb-who" data-lb="open" data-id="' + esc(x.user_id) +
+        '" aria-haspopup="dialog"><b><span class="lb-name">' + esc(x.pseudo) + '</span>' +
         (isOwner ? '<span class="lb-owner">Owner</span>' : '') +
         (doubt ? '<span class="lb-doubt">' + esc(L.doubt) + '</span>' : '') +
         (mine ? ' <small>(' + esc(L.you) + ')</small>' : '') +
-        '</b><span class="lb-rk"><i></i>' + esc(rk.name) + '</span></span>' +
+        '</b><span class="lb-rk"><i></i>' + esc(rk.name) + '</span></button>' +
       '<span class="lb-st"><span class="lb-fl">' + FLAME + (x.streak | 0) + ' ' + L.days +
-        '</span><small>' + (x.points | 0) + ' pts</small></span>' +
+        '</span><small>' + (x.points | 0) + ' pts</small></span><i class="lb-go" aria-hidden="true"></i>' +
       (ow && ow.me && !mine ? '<button type="button" class="lb-kick" data-lb="kick" ' +
         'data-id="' + esc(x.user_id) + '" data-name="' + esc(x.pseudo) + '" aria-label="' +
         esc(L.kick) + ' : ' + esc(x.pseudo) + '">' + TRASH + '</button>' : '') + '</li>';
@@ -443,11 +463,57 @@
     dlg.showModal();
   }
 
+  /* ---------- Fenetre : profil d'un joueur ----------
+     Seulement ce qui est deja public dans le classement. */
+  function openProfile(id) {
+    const d = state.data;
+    if (!d) return;
+    const i = d.rows.findIndex((r) => r.user_id === id);
+    const x = i >= 0 ? d.rows[i] : (d.mine && d.mine.user_id === id ? d.mine : null);
+    if (!x) return;
+    const L = T();
+    const u = me();
+    const mine = !!(u && u.id === id);
+    const pos = i >= 0 ? i + 1 : d.mine.pos;
+    const rk = rankOf(x.rank_id);
+    const nx = (window.rangsList ? window.rangsList() : [])[rk.id + 1] || null;
+    const pts = x.points | 0;
+    const ow = d.owners;
+    const my = u && !mine ? d.mine || d.rows.find((r) => r.user_id === u.id) : null;
+    const gap = my ? pts - (my.points | 0) : 0;
+    const pc = nx ? Math.max(2, Math.min(100, Math.round((pts - rk.min) / (nx.min - rk.min) * 100))) : 100;
+    const cell = (k, v) => '<div><dt>' + esc(k) + '</dt><dd>' + v + '</dd></div>';
+    const dlg = dialog();
+    dlg.innerHTML = '<div class="dlg-in lb-pf" style="--rc:' + rk.color + '">' +
+      '<div class="lb-pf-art">' + (window.rangsArt ? window.rangsArt(rk.id, rk.color) : '') + '</div>' +
+      '<h3 class="lb-pf-who"><span class="lb-name">' + esc(x.pseudo) + '</span>' +
+        (ow && ow.ids.indexOf(id) >= 0 ? '<span class="lb-owner">Owner</span>' : '') +
+        (mine ? '<small>(' + esc(L.you) + ')</small>' : '') + '</h3>' +
+      '<p class="lb-rk"><i></i>' + esc(rk.name) + '</p>' +
+      (rk.quote ? '<p class="lb-pf-q">' + rk.quote + '</p>' : '') +
+      '<dl class="lb-pf-n">' + cell(L.place, pos ? '#' + pos : '–') + cell(L.points, pts) +
+        cell(L.streakT, FLAME + (x.streak | 0) + ' ' + esc(L.days)) +
+        cell(L.bonus, '×' + String(window.rangsMult ? window.rangsMult(x.streak | 0) : 1)
+          .replace('.', lg() === 'fr' ? ',' : '.')) + '</dl>' +
+      '<div class="lb-pf-bar"><i style="width:' + pc + '%"></i></div>' +
+      '<p class="lb-pf-l">' + esc(nx ? L.left.replace('{n}', Math.max(0, nx.min - pts))
+        .replace('{r}', nx.name) : L.top) + '</p>' +
+      (pts < rk.min ? '<p class="lb-pf-k">' + esc(mine ? L.keptMe : L.kept) + '</p>' : '') +
+      '<p class="lb-pf-f">' + (my ? esc((gap > 0 ? L.more : gap < 0 ? L.less : L.same)
+        .replace('{n}', Math.abs(gap))) + '<br>' : '') +
+        esc(L.seen + ago(Date.parse(x.updated_at))) + '</p>' +
+      '<button type="button" class="ghost lb-pf-x" data-x>' + esc(L.close) + '</button></div>';
+    dlg.querySelector('[data-x]').onclick = () => dlg.close();
+    dlg.showModal();
+    dlg.scrollTop = 0;
+  }
+
   function onClick(e) {
     const b = e.target.closest('[data-lb]');
     if (!b) return;
     const a = b.getAttribute('data-lb');
     if (a === 'post') openPost();
+    else if (a === 'open') openProfile(b.getAttribute('data-id'));
     else if (a === 'reload') refresh();
     else if (a === 'remove') openRemove();
     else if (a === 'kick') openKick(b.getAttribute('data-id'), b.getAttribute('data-name'));
