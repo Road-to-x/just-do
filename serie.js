@@ -181,7 +181,7 @@
   /* ---------- Fenetre « Ta serie » (toucher le badge) ---------- */
   const TX = {
     fr: {
-      title: 'Ta série', days: 'jours', day: 'jour', best: 'Record',
+      days: 'jours', day: 'jour', best: 'Record',
       jokers: 'Jokers', jokerNext: 'Prochain joker dans {n} {d}', act1: 'jour actif', actN: 'jours actifs',
       jokerFull: 'Tu as le maximum de jokers.',
       how: 'Comment ça marche',
@@ -193,7 +193,7 @@
       ok: 'OK', legA: 'actif', legJ: 'joker', legX: 'raté'
     },
     en: {
-      title: 'Your streak', days: 'days', day: 'day', best: 'Best',
+      days: 'days', day: 'day', best: 'Best',
       jokers: 'Jokers', jokerNext: 'Next joker in {n} {d}', act1: 'active day', actN: 'active days',
       jokerFull: 'You have the maximum number of jokers.',
       how: 'How it works',

@@ -51,7 +51,7 @@
   height: 8px;
   border-radius: 50%;
   background: var(--rc, var(--acc));
-  box-shadow: 0 0 10px var(--rc, var(--acc));
+  box-shadow: 0 0 8px var(--rc, var(--acc));
   animation: rkDotPulse 2.2s ease-in-out infinite;
 }
 

@@ -197,7 +197,7 @@
         }).catch(() => b);
     });
   }
-  function postRank(pseudo) {
+  function postRank() {
     const u = me();
     const st = window.rangsStats ? window.rangsStats() : null;
     if (!u || !st) return Promise.reject(new Error('noauth'));
@@ -390,7 +390,7 @@
     go.onclick = () => {
       go.disabled = true;
       go.textContent = L.sending;
-      postRank(pseudo).then(() => {
+      postRank().then(() => {
         dlg.close();
         state.msg = L.ok;
         refresh();
@@ -538,5 +538,4 @@
     title: () => T().title,
     show: show
   };
-  window.JustDoBoard = { show: show };
 })();

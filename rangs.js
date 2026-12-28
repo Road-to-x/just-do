@@ -1,6 +1,5 @@
 /* ==================================================================
-   Just do - Ranks, Points & Stickman Art
-   (v1.0.2 Obsidian Stickman Edition)
+   Just do - Rangs, points et dessins des rangs
    ================================================================== */
 (function () {
   "use strict";
@@ -9,7 +8,6 @@
   var K_MAX = "justdo-rank-max";
   var K_WARN = "justdo-honesty-warn-ts";
   var K_POMO = "justdo-pomo-stats";
-  var K_POMO2 = "justdo-pomo-v2";
 
   var RANKS = [
     {
@@ -189,24 +187,11 @@
     return y + "-" + m + "-" + day;
   }
 
-  function readHabitMap(keys) {
-    for (var i = 0; i < keys.length; i++) {
-      var obj = safeParse(keys[i], null);
-      if (obj && typeof obj === "object" && !Array.isArray(obj)) {
-        return obj;
-      }
-    }
-    var main = safeParse("justdo-data", null) ||
-      safeParse("justdo-state", null);
-    if (main && typeof main === "object") {
-      for (var j = 0; j < keys.length; j++) {
-        var sub = keys[j].replace("justdo-", "");
-        if (main[sub] && typeof main[sub] === "object") {
-          return main[sub];
-        }
-      }
-    }
-    return {};
+  /* Un tableau de justdo-data : { "AAAA-MM-JJ": saisie } */
+  function habitMap(name) {
+    var all = safeParse("justdo-data", null);
+    var one = all && typeof all === "object" ? all[name] : null;
+    return one && typeof one === "object" ? one : {};
   }
 
   function numVal(entry) {
@@ -226,11 +211,10 @@
   }
 
   function computeStats() {
-    var prod = readHabitMap(["justdo-prod", "justdo-productivity"]);
-    var sleep = readHabitMap(["justdo-sleep"]);
-    var gym = readHabitMap(["justdo-gym", "justdo-workout"]);
+    var prod = habitMap("prod");
+    var sleep = habitMap("sleep");
+    var gym = habitMap("gym");
     var pomo = safeParse(K_POMO, { sessions: 0, minutes: 0 });
-    var pomo2 = safeParse(K_POMO2, { doneCount: 0 });
 
     var activeDays = {};
     var prodPts = 0;
@@ -269,9 +253,7 @@
       }
     });
 
-    var c1 = parseInt(pomo.sessions || pomo.count || 0, 10) || 0;
-    var c2 = parseInt(pomo2.doneCount || 0, 10) || 0;
-    var pomoCount = Math.max(c1, c2);
+    var pomoCount = parseInt(pomo.sessions || pomo.count || 0, 10) || 0;
     if (pomo.history && typeof pomo.history === "object") {
       var sum = 0;
       Object.keys(pomo.history).forEach(function (d) {
@@ -335,9 +317,9 @@
   /* Points de base (sans le multiplicateur de serie) gagnes sur une
      liste de jours "AAAA-MM-JJ" : memes regles que computeStats */
   function basePointsOn(days) {
-    var prod = readHabitMap(["justdo-prod", "justdo-productivity"]);
-    var sleep = readHabitMap(["justdo-sleep"]);
-    var gym = readHabitMap(["justdo-gym", "justdo-workout"]);
+    var prod = habitMap("prod");
+    var sleep = habitMap("sleep");
+    var gym = habitMap("gym");
     var pomo = safeParse(K_POMO, {});
     var hist = (pomo && pomo.history) || {};
     var pts = 0;
@@ -762,9 +744,7 @@
   /* Cles lues par computeStats : si aucune ne change (et que le jour
      ne change pas), le calcul et le rendu de la puce sont inutiles. */
   var SIG_KEYS = [
-    "justdo-data", "justdo-state", "justdo-prod", "justdo-productivity",
-    "justdo-sleep", "justdo-gym", "justdo-workout",
-    K_POMO, K_POMO2, K_MAX, "justdo-lang"
+    "justdo-data", K_POMO, K_MAX, "justdo-lang"
   ];
   var lastSig = null;
   var lastChipColor = "";
@@ -775,6 +755,8 @@
     for (var i = 0; i < SIG_KEYS.length; i++) {
       sig.push(localStorage.getItem(SIG_KEYS[i]));
     }
+    /* la serie multiplie les points : une tache cochee peut la faire monter */
+    if (window.JustDoSerie) sig.push(String(window.JustDoSerie.get().count));
     return sig;
   }
 
@@ -898,9 +880,9 @@
     return p + (parseInt(hist[k], 10) || 0) * 18;
   }
   function doubtCheck(dateKey) {
-    var prod = readHabitMap(["justdo-prod", "justdo-productivity"]);
-    var sleep = readHabitMap(["justdo-sleep"]);
-    var gym = readHabitMap(["justdo-gym", "justdo-workout"]);
+    var prod = habitMap("prod");
+    var sleep = habitMap("sleep");
+    var gym = habitMap("gym");
     var pomo = safeParse(K_POMO, {});
     var hist = (pomo && pomo.history) || {};
     var base = dateKey ? new Date(dateKey + "T12:00:00") : new Date();
@@ -1031,11 +1013,6 @@
           Array.prototype.forEach.call(muts[m].addedNodes, watchSec);
         }
       }).observe(main, { childList: true });
-    }
-
-    var oldBtn = document.getElementById("nav-ranks");
-    if (oldBtn && oldBtn.parentNode) {
-      oldBtn.parentNode.removeChild(oldBtn);
     }
 
     var topbar = document.querySelector(".topbar");

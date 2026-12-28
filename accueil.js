@@ -213,8 +213,6 @@
   }
 
   /* ---------- Carte "En ce moment" (lue dans le Planifier) ---------- */
-  const hhmm = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' +
-    String(m % 60).padStart(2, '0');
   const dur = m => {
     const h = Math.floor(m / 60);
     const r = m % 60;

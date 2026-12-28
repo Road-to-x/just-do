@@ -5,36 +5,25 @@
    change donc pas.
    ========================================================================== */
 
-:root {
-  --pls: var(--spring, cubic-bezier(.3, 1.35, .5, 1));
-}
-
 /* 1. RANGS DANS LA BARRE DU HAUT ------------------------------------------ */
 
 #rk-chip {
   cursor: pointer;
   gap: 7px;
-  border-color: color-mix(in srgb, var(--rk-c, var(--rc, var(--acc))) 42%,
+  border-color: color-mix(in srgb, var(--rc, var(--acc)) 42%,
     var(--line2));
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--rk-c, var(--rc, var(--acc))) 16%, transparent),
+    color-mix(in srgb, var(--rc, var(--acc)) 16%, transparent),
     rgba(255, 255, 255, .02)
   );
-  box-shadow: 0 0 18px -6px color-mix(in srgb, var(--rk-c, var(--rc, var(--acc))) 55%,
+  box-shadow: 0 0 18px -6px color-mix(in srgb, var(--rc, var(--acc)) 55%,
     transparent);
   transition: transform .18s var(--ease), border-color .2s, box-shadow .2s;
 }
 #rk-chip:hover {
   transform: translateY(-1px);
-  border-color: var(--rk-c, var(--rc, var(--acc)));
-}
-.rk-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--rk-c, var(--rc, var(--acc)));
-  box-shadow: 0 0 8px var(--rk-c, var(--rc, var(--acc)));
+  border-color: var(--rc, var(--acc));
 }
 
 
@@ -87,22 +76,8 @@
 /* 4. OPTIMISATIONS GPU GLOBALES ET MODE PERFORMANCE ----------------------- */
 
 .fab { animation: none !important; }
-#drawer {
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
 .heat-grid.enter .cell { animation: none !important; }
-.cell { contain: layout style; }
 
-html.perf-mode *,
-html.perf-mode *::before,
-html.perf-mode *::after {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-html.perf-mode #drawer,
-html.perf-mode #tabbar { background: #06060b !important; }
-html.perf-mode .topbar { background: #030307 !important; }
 html.perf-mode #scrim,
 html.perf-mode dialog::backdrop { background: rgba(0, 0, 0, .86) !important; }
 html.perf-mode .logo-lg { animation: none !important; }

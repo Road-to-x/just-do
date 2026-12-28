@@ -17,9 +17,7 @@
       voeuWrite: 'Écrire mon vœu', voeuEdit: 'changer',
       rank: 'Ton rang', pts: 'pts', toNext: 'avant', top: 'Rang maximum atteint',
       bilan: 'Bilan de la semaine', bilanSub: 'Ta semaine en un coup d\'œil',
-      bilanNew: 'Nouveau',
-      board: 'Classement', boardSub: 'Qui est le plus discipliné ?',
-      notif: 'Activer les rappels', notifSub: 'Pour ne plus jamais perdre ta série par oubli'
+      bilanNew: 'Nouveau'
     },
     en: {
       title: 'Progress', days: 'days', day: 'day', streak: 'streak',
@@ -30,9 +28,7 @@
       voeuWrite: 'Write my vow', voeuEdit: 'change',
       rank: 'Your rank', pts: 'pts', toNext: 'to', top: 'Highest rank reached',
       bilan: 'Weekly recap', bilanSub: 'Your week at a glance',
-      bilanNew: 'New',
-      board: 'Leaderboard', boardSub: 'Who is the most disciplined?',
-      notif: 'Turn on reminders', notifSub: 'Never lose your streak by forgetting again'
+      bilanNew: 'New'
     }
   };
   const lg = () => (localStorage.getItem('justdo-lang') === 'en' ? 'en' : 'fr');
@@ -42,9 +38,6 @@
   const svg = (p) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>';
   const ARR = '<path d="M9 6l6 6-6 6"/>';
   const ICO_BILAN = '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>';
-  const ICO_BELL = '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>';
-  const ICO_BOARD = '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/>' +
-    '<path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/>';
 
   let slot = null;
 
@@ -112,7 +105,6 @@
       '<div id="pg-succes"></div>' +
       '<div class="pg-rows">' +
       rowHTML('bilan', ICO_BILAN, '#e5383b', L.bilan, L.bilanSub, pend ? L.bilanNew : '') +
-
       '</div></div>';
     if (window.JustDoSucces) window.JustDoSucces.paint();
   }
@@ -127,8 +119,6 @@
       const chip = document.getElementById('rk-chip');
       if (chip) chip.click();
     } else if (a === 'bilan' && window.JustDoBilan) window.JustDoBilan.open();
-    else if (a === 'board' && window.setView) window.setView('board');
-
   }
 
   let bound = false;

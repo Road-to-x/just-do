@@ -14,13 +14,13 @@
       title: 'Bilan de la semaine', yours: 'Ta semaine',
       tap: 'Touche pour continuer',
       pts: 'points gagnés', vsPrev: 'vs semaine précédente',
-      first: 'Première semaine mesurée', same: 'Comme la semaine dernière',
+      first: 'Première semaine mesurée',
       up: 'Tu progresses.', down: 'Tu as ralenti. On repart.',
       flat: 'Tu tiens le rythme.',
       work: 'Travail', workSub: 'd\'heures de travail notées',
       pomo: 'en Pomodoro', daysGood: 'jours à 2 h ou plus',
       sleep: 'Sommeil', sleepSub: 'de sommeil en moyenne',
-      nightsGood: 'nuits entre 7 et 9 h', nights: 'nuits notées',
+      nightsGood: 'nuits entre 7 et 9 h',
       gym: 'Sport', sess: 'séances', sess1: 'séance',
       gymNone: 'Aucune séance cette semaine.',
       plan: 'Planifier', planSub: 'de ta semaine validée',
@@ -36,22 +36,20 @@
         'ton bilan t\'attendra dimanche soir.',
       prev: 'Semaine précédente', next: 'Semaine suivante',
       shareTxt: 'Mon bilan de la semaine sur Just do',
-      saved: 'Image enregistrée',
       mon: ['L', 'M', 'M', 'J', 'V', 'S', 'D'],
-      hrs: 'h', min: 'min', focus: 'Focus',
-      verdictT: 'Verdict'
+      min: 'min', focus: 'Focus'
     },
     en: {
       title: 'Weekly recap', yours: 'Your week',
       tap: 'Tap to continue',
       pts: 'points earned', vsPrev: 'vs last week',
-      first: 'First week measured', same: 'Same as last week',
+      first: 'First week measured',
       up: 'You are moving up.', down: 'You slowed down. Go again.',
       flat: 'You are holding the pace.',
       work: 'Work', workSub: 'of work logged',
       pomo: 'in Pomodoro', daysGood: 'days at 2 h or more',
       sleep: 'Sleep', sleepSub: 'of sleep on average',
-      nightsGood: 'nights between 7 and 9 h', nights: 'nights logged',
+      nightsGood: 'nights between 7 and 9 h',
       gym: 'Workout', sess: 'sessions', sess1: 'session',
       gymNone: 'No workout this week.',
       plan: 'Planner', planSub: 'of your week checked off',
@@ -67,10 +65,8 @@
         'your recap will be waiting on Sunday evening.',
       prev: 'Previous week', next: 'Next week',
       shareTxt: 'My weekly recap on Just do',
-      saved: 'Image saved',
       mon: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
-      hrs: 'h', min: 'min', focus: 'Focus',
-      verdictT: 'Verdict'
+      min: 'min', focus: 'Focus'
     }
   };
 

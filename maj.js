@@ -1,9 +1,10 @@
 /* ==========================================================================
-   Just do - Fenetre des nouveautes (v1.2.0)
+   Just do - Fenetre des nouveautes
    S'affiche une seule fois par version publiee.
    Fenetre "Rejoins-nous" (Discord) : une seule fois, a la 2e visite,
    jamais pendant la meme visite que les nouveautes.
-   Pour annoncer une version : ajoute un bloc en HAUT de NOTES.
+   Pour annoncer une version : ajoute un bloc en HAUT de NOTES. Seuls
+   les MAX_SHOWN premiers blocs peuvent s'afficher : retire les autres.
    ========================================================================== */
 (function () {
   'use strict';
@@ -145,176 +146,6 @@
           'apply everywhere, and workout and hobby changes count right away.'
         ]
       }
-    },
-    {
-      v: '1.4.0',
-      hero: 'tabs',
-      fr: {
-        title: 'Ta série ne tombe plus pour un oubli',
-        quote: '« Chaque action est un vote pour la personne que tu veux devenir. » James Clear',
-        items: [
-          'Une app plus simple : 4 onglets en bas. Aujourd\'hui (ta journée), ' +
-          'Suivi (tes habitudes), Focus (Pomodoro et méthodes) et Progrès ' +
-          '(ta série, ton vœu, ton rang, ton bilan).',
-          'Une seule série, partout : un jour compte dès que tu fais une ' +
-          'action (noter une habitude, finir un pomodoro, cocher une tâche). ' +
-          'Ta série actuelle est gardée. Touche le badge en haut pour le détail.',
-          'Les jokers : tous les 7 jours d\'affilée, tu en gagnes un (2 au ' +
-          'maximum). Si tu rates un jour, il sauve ta série tout seul. Et le ' +
-          'lendemain, une règle : jamais deux fois.',
-          'Tes votes : chaque action compte pour ton vœu. Tu les retrouves ' +
-          'dans Progrès et dans ton bilan, qui se télécharge maintenant en image.',
-          '« Si… alors… » : dans un créneau de Planifier, décide à l\'avance ' +
-          'ce que tu feras. Just do te le rappelle au bon moment.',
-          'Des rappels, si tu veux : un seul le soir si ta série est en ' +
-          'danger, et ton bilan le dimanche. Paramètres > Rappels.'
-        ]
-      },
-      en: {
-        title: 'Your streak no longer falls for one slip',
-        quote: '"Every action is a vote for the person you want to become." James Clear',
-        items: [
-          'A simpler app: 4 tabs at the bottom. Today (your day), Track ' +
-          '(your habits), Focus (Pomodoro and methods) and Progress (your ' +
-          'streak, your vow, your rank, your recap).',
-          'One streak, everywhere: a day counts as soon as you take one ' +
-          'action (log a habit, finish a pomodoro, tick a task). Your current ' +
-          'streak is kept. Tap the badge at the top for the details.',
-          'Jokers: every 7 days in a row, you earn one (2 max). Miss a day ' +
-          'and it saves your streak on its own. And the next day, one rule: ' +
-          'never twice.',
-          'Your votes: every action counts for your vow. Find them in ' +
-          'Progress and in your recap, which you can now download as an image.',
-          '"If… then…": in a Plan slot, decide in advance what you will do. ' +
-          'Just do reminds you at the right time.',
-          'Reminders, if you want: just one in the evening if your streak is ' +
-          'in danger, and your recap on Sunday. Settings > Reminders.'
-        ]
-      }
-    },
-    {
-      v: '1.3.0',
-      hero: 'board',
-      fr: {
-        title: 'Les classements arrivent',
-        items: [
-          'Classement : montre ton rang au monde entier avec le pseudo ' +
-          'de ton compte. Rang, série et points, classés pour tous. ' +
-          'Reposte pour mettre ta ligne à jour. Menu ou accueil > Classement.',
-          'Tricher, c\'est te mentir à toi-même. Et de toute façon, on ' +
-          'saura 😉',
-          'Bilan de la semaine : chaque dimanche soir, revis ta semaine ' +
-          'en quelques écrans (travail, sommeil, sport, plan) et ' +
-          'partage-la en image.',
-          'Planifier la discipline s\'affiche dès l\'ouverture : l\'accueil ' +
-          'te montre ce que tu dois faire maintenant, lance un focus en ' +
-          'un geste et te laisse noter ta journée directement.'
-        ]
-      },
-      en: {
-        title: 'Leaderboards are here',
-        items: [
-          'Leaderboard: show your rank to everyone with your account ' +
-          'username. Rank, streak and points, ranked for all. Post again ' +
-          'to update your row. Menu or home > Leaderboard.',
-          'Cheating is lying to yourself. And anyway, we\'ll know 😉',
-          'Weekly recap: every Sunday evening, relive your week in a few ' +
-          'screens (work, sleep, sport, plan) and share it as an image.',
-          'Your plan shows up as soon as you open the app: the home ' +
-          'screen shows what to do right now, starts a focus in one tap ' +
-          'and lets you log your day directly.'
-        ]
-      }
-    },
-    {
-      v: '1.2.2',
-      fr: {
-        title: 'Ce que tu dois faire, maintenant',
-        items: [
-          'Planifier met en avant le moment qui correspond à l\'heure ' +
-          'exacte : bandeau « En ce moment », carte en surbrillance et ' +
-          'ligne de l\'heure dans ta journée et ta semaine.',
-          'Le bouton « Prendre mon emploi du temps en photo » est ' +
-          'bien plus visible, et accessible depuis ton planning.'
-        ]
-      },
-      en: {
-        title: 'What to do, right now',
-        items: [
-          'The planner highlights what matches the current time: a ' +
-          '"Right now" banner, a highlighted card and a time line in ' +
-          'your day and week.',
-          'The "Snap my timetable" button is much easier to find, ' +
-          'including from your planner.'
-        ]
-      }
-    },
-    {
-      v: '1.2.1',
-      fr: {
-        title: 'Amélioration de la file d\'attente',
-        items: [
-          'Au lancement : le serpent qui tente d\'avaler sa queue. ' +
-          'Break the cycle.',
-          'Quand la connexion traîne : Sisyphe pousse son rocher. Rien ' +
-          'ne s\'affiche si tout est instantané.',
-          'Sisyphe (rang Obsession) tourne désormais en fond de l\'app, ' +
-          'pour te rappeler l\'effort.'
-        ]
-      },
-      en: {
-        title: 'Better waiting screens',
-        items: [
-          'On launch: the snake trying to swallow its own tail. Break ' +
-          'the cycle.',
-          'When the connection lags: Sisyphus pushes his boulder. ' +
-          'Nothing shows when everything is instant.',
-          'Sisyphus (Obsession rank) now turns in the app background, ' +
-          'a reminder of the effort.'
-        ]
-      }
-    },
-    {
-      v: '1.2.0',
-      fr: {
-        title: 'Ton emploi du temps devient ton plan',
-        items: [
-          'Planifier la discipline : prends ton emploi du temps en ' +
-          'photo (ou importe le fichier .ics de Pronote / ton ENT). ' +
-          'L\'app repère tes cours, tu vérifies.',
-          'Elle construit ta journée du réveil au coucher autour de tes ' +
-          'cours : repas, trajets, sport, loisirs et plages de révision.',
-          'Trois vues : Jour, Semaine et Mois. Navigue sur n\'importe ' +
-          'quelle date, même les semaines suivantes.',
-          'Programme des tâches à l\'avance pour n\'importe quel jour, ' +
-          'puis coche-les ou barre-les.',
-          'Un tuto animé explique tout : bouton « Tuto » dans Planifier.',
-          'Nouvel écran d\'accueil, changements de page plus rapides, ' +
-          'pages qui glissent dans le sens de l\'onglet.',
-          'Paramètres : sauvegarde et restauration de ta progression ' +
-          'dans un fichier, et page de confidentialité.'
-        ]
-      },
-      en: {
-        title: 'Your timetable becomes your plan',
-        items: [
-          'Plan your discipline: snap a photo of your timetable (or ' +
-          'import an .ics calendar file). The app finds your classes, ' +
-          'you check them.',
-          'It builds your day from waking up to bedtime around your ' +
-          'classes: meals, commute, workouts, free time and study blocks.',
-          'Three views: Day, Week and Month. Browse any date, including ' +
-          'the weeks ahead.',
-          'Schedule tasks in advance for any day, then tick them off or ' +
-          'strike them out.',
-          'An animated tutorial explains everything: "Tutorial" button ' +
-          'in Plan.',
-          'New home screen, faster page changes, pages slide in the ' +
-          'direction of the tab.',
-          'Settings: back up and restore your progress to a file, and a ' +
-          'privacy page.'
-        ]
-      }
     }
   ];
 
@@ -374,70 +205,8 @@
       '<span class="maj-v">v' + esc(note.v) + '</span>' +
       '<span class="maj-t">' + esc(c.title) + '</span>' +
       '</div>' +
-      (c.quote ? '<blockquote class="maj-quote">' + esc(c.quote) + '</blockquote>' : '') +
       '<ul class="maj-list">' + items + '</ul>' +
       '</div>';
-  }
-
-  /* Annonce v1.4 : les icones des onglets et de Planifier entrent une a
-     une, puis respirent ; Progres bascule entre rouge et vert. */
-  function tabsHero() {
-    var ic = [
-      ['#f0b438', '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
-      ['#9aa4ff', '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],
-      ['#6fe0a8', '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/>' +
-        '<rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'],
-      ['#ff8a5c', '<circle cx="12" cy="13" r="7"/><path d="M12 13V9M10 3h4"/>'],
-      ['prog', '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>']
-    ];
-    return '<div class="mjt" aria-hidden="true">' + ic.map(function (x, i) {
-      return '<span class="mjt-i' + (x[0] === 'prog' ? ' prog' : '') + '" style="--i:' + i +
-        (x[0] === 'prog' ? '' : ';--c:' + x[0]) + '"><svg viewBox="0 0 24 24">' + x[1] + '</svg></span>';
-    }).join('') + '</div>';
-  }
-
-  /* Annonce des classements : deux Sisyphe (rang Obsession), l'un dore,
-     l'autre rouge, poussent leur rocher cote a cote et se depassent
-     tour a tour. Le sol defile, le "1" suit celui qui mene. */
-  function sisyphe(c) {
-    return '<g class="mjb-push">' +
-      '<g transform="translate(4.6 8.9)"><g class="mjb-rock">' +
-      '<circle cx="86" cy="46" r="21" fill="#0b0905" ' +
-      'stroke="' + c + '" stroke-width="2.8"/>' +
-      '<path d="M74 36 L86 46 L98 38 M86 46 L82 60" stroke="' + c +
-      '" stroke-width="1.8" fill="none"/></g></g>' +
-      '<g stroke="' + c + '" stroke-width="3.4" stroke-linecap="round" ' +
-      'stroke-linejoin="round" fill="none">' +
-      '<circle cx="52" cy="66" r="7.5" fill="#07070c"/>' +
-      '<line x1="52" y1="74" x2="40" y2="94"/>' +
-      '<path d="M48 78 L66 64 L72 56"/><path d="M46 82 L68 72 L76 62"/>' +
-      '<path class="mjb-leg a" d="M40 94 L56 90 L58 100"/>' +
-      '<path class="mjb-leg b" d="M40 94 L26 112"/></g></g>';
-  }
-  function lane(c, cls, y) {
-    return '<g transform="translate(0 ' + y + ')">' +
-      '<line class="mjb-gr" x1="-40" y1="0" x2="420" y2="0" stroke="' + c +
-      '"/><line class="mjb-gr2" x1="-40" y1="6" x2="420" y2="6" stroke="' + c +
-      '"/>' +
-      '<g class="mjb-run ' + cls + '">' +
-      '<g transform="translate(150 0) scale(.62) rotate(27.4) translate(-26 -112)">' +
-      sisyphe(c) + '</g>' +
-      '<g class="mjb-one" transform="translate(202 -52)">' +
-      '<circle r="11" fill="' + c + '"/><text y="4.5" text-anchor="middle" ' +
-      'fill="#07070c">1</text></g>' +
-      '</g></g>';
-  }
-  function boardHero() {
-    return '<div class="mjb" aria-hidden="true">' +
-      '<svg viewBox="0 0 340 170">' +
-      '<defs><radialGradient id="mjb-g" cx="50%" cy="60%" r="60%">' +
-      '<stop offset="0%" stop-color="#ffd479" stop-opacity=".16"/>' +
-      '<stop offset="100%" stop-color="#ffd479" stop-opacity="0"/>' +
-      '</radialGradient></defs>' +
-      '<rect width="340" height="170" fill="url(#mjb-g)"/>' +
-      '<g transform="translate(-20 8) rotate(-12 170 85)">' +
-      lane('#ff5a5f', 'red', 72) + lane('#ffd479', 'gold', 132) +
-      '</g></svg></div>';
   }
 
   /* Annonce « J'ai un examen » : veille de controle. Il se tient la tete,
@@ -524,9 +293,7 @@
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-labelledby', 'maj-title');
-    var hero = list[0].hero === 'board' ? boardHero() :
-      list[0].hero === 'tabs' ? tabsHero() :
-      list[0].hero === 'exam' ? examHero(L) :
+    var hero = list[0].hero === 'exam' ? examHero(L) :
       '<div class="maj-ico">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true">' +
       '<circle cx="12" cy="12" r="9"/>' +
@@ -704,7 +471,6 @@
       });
     });
   }
-  window.discordShow = showDiscord;
 
   /* Pour tester dans la console : majShow() */
   window.majShow = function () {
@@ -717,4 +483,3 @@
     start();
   }
 })();
-/* Marqueur de build (rien d'affiché) */

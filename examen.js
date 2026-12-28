@@ -438,7 +438,7 @@
         e.preventDefault();
         clearTimeout(wait);
         paint();
-        save(x, cur, list, doneN);
+        save(x, cur, list);
         dlg.close();
         if (o.done) o.done(x);
       };
@@ -448,7 +448,7 @@
     });
   }
 
-  function save(x, cur, list, doneN) {
+  function save(x, cur, list) {
     const D = P.D;
     /* pas encore de planning : les seances vont dans la liste, sinon on ne
        les verrait nulle part */

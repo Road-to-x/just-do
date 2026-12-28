@@ -199,7 +199,7 @@ const I18N = {
     planList: 'Tâches pour aujourd\'hui',
     settings: 'Paramètres',
     home: 'Aujourd\'hui',
-    soon: 'Bientôt', day: 'Jour',
+    day: 'Jour',
     fab: "+ Aujourd'hui", p3: '3 mois', p6: '6 mois',
     p12: '1 an', all: 'Tout',
     save: 'Enregistrer', cancel: 'Annuler', del: 'Supprimer',
@@ -217,7 +217,7 @@ const I18N = {
     tabHome: 'Aujourd\'hui',
     wkNone: 'rien encore', perNight: '/ nuit',
     tabHabit: 'Suivi', tabPomo: 'Focus', tabProg: 'Progrès',
-    tabMeth: 'Méthodes', tabMenu: 'Menu',
+    tabMeth: 'Méthodes',
     trkNew: '+ Nouveau tableau', trkSoon: 'Bientôt plus',
     trkTitleNew: 'Nouveau tableau',
     trkTitleEdit: 'Modifier le tableau',
@@ -294,7 +294,7 @@ const I18N = {
     planList: 'Tasks for today',
     settings: 'Settings',
     home: 'Today',
-    soon: 'Soon', day: 'Day',
+    day: 'Day',
     fab: '+ Today', p3: '3 months', p6: '6 months',
     p12: '1 year', all: 'All',
     save: 'Save', cancel: 'Cancel', del: 'Delete',
@@ -312,7 +312,7 @@ const I18N = {
     tabHome: 'Today',
     wkNone: 'nothing yet', perNight: '/ night',
     tabHabit: 'Track', tabPomo: 'Focus', tabProg: 'Progress',
-    tabMeth: 'Methods', tabMenu: 'Menu',
+    tabMeth: 'Methods',
     trkNew: '+ New tracker', trkSoon: 'More soon',
     trkTitleNew: 'New tracker',
     trkTitleEdit: 'Edit tracker',
@@ -1047,7 +1047,6 @@ function closeDrawer() {
   $('#drawer').classList.remove('open');
   $('#scrim').classList.remove('show');
 }
-window.closeDrawer = closeDrawer;
 window.setView = setView;
 $('#menu-btn').onclick = openDrawer;
 $('#scrim').onclick = closeDrawer;
@@ -1168,11 +1167,10 @@ function setAmbient(v) {
 /* Ordre des onglets du bas : sert a savoir dans quel sens la page
    arrive (glisse depuis la droite si on va vers un onglet a droite). */
 const TAB_ORDER = ['home', 'habit', 'pomo', 'prog'];
-/* Onglet du bas de chaque page : Methodes vit dans Focus, le
-   classement et les rangs dans Progres */
+/* Onglet du bas de chaque page : Methodes vit dans Focus, les rangs
+   dans Progres, le classement et le planning dans Aujourd'hui */
 const TAB_OF = { meth: 'pomo', board: 'home', rank: 'prog', plan: 'home' };
 const tabOf = v => (TRACKERS[v] ? 'habit' : (TAB_OF[v] || v));
-window.justdoTabOf = tabOf;
 function enterDir(from, to) {
   if (!from || !mobileQuery || !mobileQuery.matches) return 'u';
   const a = TAB_ORDER.indexOf(tabOf(from));
@@ -2321,7 +2319,7 @@ window.justdoApp = {
   }
 };
 
-/* ===== Langue + fonctions console ===== */
+/* ===== Choix de la langue ===== */
 $$('#lang-screen [data-lang]').forEach(b => {
   b.onclick = () => {
     lang = b.dataset.lang;
@@ -2329,46 +2327,6 @@ $$('#lang-screen [data-lang]').forEach(b => {
     startApp();
   };
 });
-
-window.resetAll = function () {
-  Object.keys(localStorage)
-    .filter(k => k.startsWith('justdo-'))
-    .forEach(k => localStorage.removeItem(k));
-  location.reload();
-};
-window.demo = function (n = 120) {
-  const tr = TRACKERS[cur], s = addDays(today0(), -n), rec = {};
-  localStorage.setItem('justdo-start', iso(s));
-  setStart();
-  const top = tr.goal ? tr.goal * 1.4 : 4;
-  for (let i = 0; i <= n; i++) {
-    if (Math.random() < 0.2) continue;
-    const key = iso(addDays(s, i));
-    let value;
-    if (tr.kind === 'binary') {
-      if (Math.random() < 0.5) continue;
-      value = 1;
-    } else if (cur === 'sleep') {
-      value = Math.round((4.5 + Math.random() * 5.5) * 2) / 2;
-    } else {
-      value = Math.round(Math.random() * top * 4) / 4;
-    }
-    const cat = tr.cats && tr.cats.length
-      ? tr.cats[Math.floor(Math.random() * tr.cats.length)][0]
-      : null;
-    rec[key] = { value, cat };
-  }
-  data[cur] = rec;
-  saveData();
-  page = defaultPage();
-  animHeat = !perfMode;
-  renderTracker();
-};
-window.setDay = function (n = 5) {
-  store.set('justdo-visits',
-    { count: n, last: iso(addDays(today0(), -1)) });
-  location.reload();
-};
 
 /* ===== Lancement ===== */
 function boot() {

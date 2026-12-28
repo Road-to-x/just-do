@@ -348,10 +348,6 @@ html.perf-mode .topbar { transition: none !important; }
 /* ---------- 9. Retours au toucher (transform seulement) ----------
    Controles qui n'avaient pas d'enfoncement : leurs transitions de
    couleur sont reprises telles quelles, le ressort s'ajoute. */
-.pl-opt {
-  transition: border-color .2s, background-color .2s, color .2s,
-    transform .3s var(--spring);
-}
 .st-toggle-btn {
   transition: background-color .2s, border-color .2s, color .2s,
     transform .3s var(--spring);
@@ -375,33 +371,25 @@ html.perf-mode .topbar { transition: none !important; }
 .mi-head {
   transition: background .2s, transform .3s var(--spring);
 }
-.pl-slot-main,
-.t-edit,
-.pl-item-btn {
+.t-edit {
   transition: transform .3s var(--spring);
 }
 
-.pl-opt:active,
 .st-toggle-btn:active,
 .acc-tabs button:active { transform: scale(.95); }
 .pl-chk:active:not(:disabled),
 .chk:active { transform: scale(.88); }
 .pomo-add:active,
 .t-edit:active { transform: scale(.97); }
-.mi-head:active,
-.pl-slot-main:active,
-.pl-item-btn:active:not(:disabled) { transform: scale(.985); }
+.mi-head:active { transform: scale(.985); }
 
-html.perf-mode .pl-opt,
 html.perf-mode .st-toggle-btn,
 html.perf-mode .pl-chk,
 html.perf-mode .chk,
 html.perf-mode .pomo-add,
 html.perf-mode .acc-tabs button,
 html.perf-mode .mi-head,
-html.perf-mode .pl-slot-main,
-html.perf-mode .t-edit,
-html.perf-mode .pl-item-btn {
+html.perf-mode .t-edit {
   transition: none;
 }
 
@@ -562,7 +550,6 @@ html.perf-mode .wt-steps { animation: none; }
   0%, 100% { transform: translate3d(0, 0, 0); }
   65% { transform: translate3d(3px, -1.8px, 0); }
 }
-@keyframes rkOrbit { to { transform: rotate(360deg); } }
 @media (max-width: 899px) {
   #obs {
     right: 14px;

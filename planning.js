@@ -4098,7 +4098,6 @@
     let n = 0;
     for (let i = 0; i < ICS_DAYS; i++) {
       const d = addD(today, i);
-      const k = dkey(d);
       slotsOn(d).forEach((s) => {
         if (s.type === 'meal' || s.type === 'travel') return;
         const isBed = s.gen && isBedSlot(s);
