@@ -362,23 +362,16 @@ border-style: solid;
 }
 
 
-/* Groupes repliables du tiroir */
+/* Groupes du menu lateral : toujours ouverts */
 .grp { margin-bottom: 6px; }
 .grp-head {
-display: flex;
-align-items: center;
-justify-content: space-between;
-width: 100%;
 padding: 14px 14px 8px;
 font-size: 10.5px;
 font-weight: 700;
 text-transform: uppercase;
 letter-spacing: .15em;
 color: var(--mut);
-text-align: left;
-transition: color .2s;
 }
-.grp-head:hover { color: var(--txt); }
 .chev {
 display: inline-block;
 width: 7px;
@@ -389,29 +382,7 @@ border-bottom: 1.6px solid currentColor;
 transform: rotate(-45deg);
 transition: transform .25s var(--ease);
 }
-.grp.open .chev { transform: rotate(45deg); }
-.grp-body {
-display: grid;
-grid-template-rows: 0fr;
-opacity: 0;
-visibility: hidden;
-transition:
-    grid-template-rows .28s var(--ease),
-    opacity .22s,
-    visibility 0s .28s;
-}
-.grp.open .grp-body {
-grid-template-rows: 1fr;
-opacity: 1;
-visibility: visible;
-transition:
-    grid-template-rows .28s var(--ease),
-    opacity .22s,
-    visibility 0s 0s;
-}
 .grp-in {
-min-height: 0;
-overflow: hidden;
 display: flex;
 flex-direction: column;
 gap: 3px;
@@ -1316,6 +1287,7 @@ font-weight: 500;
 color: var(--mut);
 transition: background .2s, color .2s;
 }
+@media (max-width: 380px) { .pomo-tabs button { padding-left: 9px; padding-right: 9px; font-size: 13px; } }
 .pomo-tabs button.on,
 .pomo-tabs button.active {
 background: var(--acc-d);
@@ -1445,34 +1417,6 @@ padding-bottom: 10px;
 border-bottom: 1px solid var(--line2);
 font-weight: 700;
 }
-.menu-wrap { position: relative; }
-.menu {
-position: absolute;
-right: 0;
-top: 100%;
-z-index: 30;
-min-width: 210px;
-max-width: calc(100vw - 24px);
-padding: 6px;
-background: rgba(10, 10, 16, .96);
-border: 1px solid var(--line2);
-border-radius: var(--rad-m);
-box-shadow: 0 14px 36px rgba(0, 0, 0, .65);
-transform-origin: top right;
-animation: menuIn .18s var(--ease);
-}
-
-.menu button {
-display: block;
-width: 100%;
-padding: 10px 12px;
-border-radius: var(--rad-s);
-text-align: left;
-font-size: 13.5px;
-}
-.menu button:hover {
-background: rgba(255, 255, 255, .06);
-}
 .task {
 display: flex;
 align-items: center;
@@ -1561,6 +1505,16 @@ border: 1px solid var(--line);
 border-radius: var(--rad-m);
 font-size: 13px;
 color: var(--mut);
+}
+.pomo-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.pomo-acts .ghost { flex: 1 1 auto; min-height: 40px; color: var(--mut); font-size: 13px; }
+/* ordinateur : le minuteur a gauche, les taches a droite, rien a faire defiler */
+@media (min-width: 1100px) {
+.pomo-wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0 28px; align-items: start; max-width: 1080px; }
+.pomo-wrap > * { grid-column: 1; }
+.pomo-wrap > .pomo-top { grid-column: 1 / -1; }
+.pomo-wrap > .pomo-side { grid-column: 2; grid-row: 2; }
+.pomo-side .pomo-head { margin-top: 4px; }
 }
 .pomo-foot b {
 margin-left: 6px;
@@ -1760,6 +1714,7 @@ box-shadow: none !important;
 }
 html.perf-mode .c-g,
 html.perf-mode .c-gd,
+html.perf-mode .c-gl,
 html.perf-mode .c-y,
 html.perf-mode .c-r,
 html.perf-mode .c-s,

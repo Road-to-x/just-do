@@ -146,7 +146,11 @@ button.pg-card { cursor: pointer; }
 .pg-bar { display: block; height: 6px; margin-top: 8px; border-radius: 99px; background: rgba(255, 255, 255, .07); overflow: hidden; }
 .pg-bar i { display: block; height: 100%; border-radius: inherit; background: var(--c); }
 .pg-rows { display: grid; gap: 12px; }
-@media (min-width: 640px) { .pg-rows { grid-template-columns: 1fr 1fr; } }
+/* ordinateur : deux colonnes, tout l'ecran sert */
+@media (min-width: 1100px) {
+  #prog-view .pg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; max-width: 1080px; }
+  #prog-view #pg-succes { grid-row: span 2; }
+}
 .pg-ico {
   width: 44px; height: 44px; flex: none; border-radius: 14px;
   display: grid; place-items: center;

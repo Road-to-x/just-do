@@ -196,7 +196,7 @@ const I18N = {
     work: 'Études et travail',
     study: 'Méthodes de révision',
     plan: 'Planifier la discipline',
-    planList: 'Tâches pour aujourd\'hui',
+    planList: 'Tâches du jour',
     settings: 'Paramètres',
     home: 'Aujourd\'hui',
     day: 'Jour',
@@ -247,7 +247,7 @@ const I18N = {
     fabEdit: 'Modifier aujourd\'hui',
     sessAdd: '+ Ajouter', sessAddPh: 'Foot, danse, vélo…',
     dayY: 'Hier', dayT: 'Aujourd\'hui', bedAt: 'Couché', upAt: 'Levé',
-    focusOf: 'Focus : ', entDel: 'Supprimé.', undo: 'Annuler',
+    focusOf: 'Focus : ', entDel: 'Supprimé.', undo: 'Annuler', noted: 'Noté : ',
     oldSession: 'Ancienne activité',
     perfTitle: 'Mode performance',
     perfDesc:
@@ -342,7 +342,7 @@ const I18N = {
     fabEdit: 'Edit today',
     sessAdd: '+ Add', sessAddPh: 'Football, dance, cycling…',
     dayY: 'Yesterday', dayT: 'Today', bedAt: 'In bed', upAt: 'Up',
-    focusOf: 'Focus: ', entDel: 'Deleted.', undo: 'Undo',
+    focusOf: 'Focus: ', entDel: 'Deleted.', undo: 'Undo', noted: 'Logged: ',
     oldSession: 'Old activity',
     perfTitle: 'Performance mode',
     perfDesc:
@@ -407,14 +407,14 @@ const TRACKERS = {
     info: true, cats: null,
     rate: v => {
       if (v >= 8 && v <= 9) return 'gd';
-      if ((v >= 7 && v < 8) || (v > 9 && v <= 10)) return 'g';
+      if ((v >= 7 && v < 8) || (v > 9 && v <= 10)) return 'gl';
       if ((v >= 6 && v < 7) || (v > 10 && v <= 11)) return 'y';
       return 'r';
     },
     legend: [
       ['gd', { fr: '8 – 9 h (Optimal)',
         en: '8 – 9 h (Optimal)' }],
-      ['g', { fr: '7 – 8 h ou 9 – 10 h',
+      ['gl', { fr: '7 – 8 h ou 9 – 10 h',
         en: '7 – 8 h or 9 – 10 h' }],
       ['y', { fr: '6 – 7 h ou 10 – 11 h',
         en: '6 – 7 h or 10 – 11 h' }],
@@ -612,13 +612,13 @@ let editDate = null, entryVal = 0, entryCat = null, entryCats = [];
 let pulseKey = null, animHeat = false, lastHabit = 'sleep';
 let lastStats = [];   /* chiffres affichés, pour « Exporter mes résultats » */
 
-const APP_VERSION = '1.10.0';
+const APP_VERSION = '1.11.0';
 const KLAST = 'justdo-last-view';
 const TABSEL = '#tabbar [data-go]';
 
 /* ===== Vue Paramètres (Performance, Discord, Tutos) ===== */
 /* Installer l'app : seulement ce qui sert a CE telephone. Deja installee :
-   rien. Sur ordinateur : les deux guides, replies. */
+   rien. Sur ordinateur : les deux guides cote a cote, en bas de page. */
 const UA = navigator.userAgent;
 const isIOS = /iphone|ipad|ipod/i.test(UA) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -638,9 +638,9 @@ function installHTML() {
   const head = `<h3 class="st-h">${escHTML(L('Installer l\'app', 'Install the app'))}</h3>`;
   if (isIOS) return head + guide('ios');
   if (isAndroid) return head + guide('and', true);
-  return `<details class="st-more"><summary>${escHTML(L(
-    'Installer sur ton téléphone', 'Install on your phone'))}</summary>` +
-    `<div class="st-grid">${guide('and', true)}${guide('ios')}</div></details>`;
+  return `<h3 class="st-h">${escHTML(L(
+    'Installer sur ton téléphone', 'Install on your phone'))}</h3>` +
+    `<div class="st-grid">${guide('and', true)}${guide('ios')}</div>`;
 }
 
 function renderSettings() {
@@ -652,7 +652,7 @@ function renderSettings() {
     '<div class="st-stack">' +
     `<h3 class="st-h">${escHTML(L('Rappels', 'Reminders'))}</h3>` +
     (NT ? NT.cardHTML() : '') +
-    installHTML() +
+    (isIOS || isAndroid ? installHTML() : '') +
     `<h3 class="st-h">${escHTML(L('Tes données', 'Your data'))}</h3>` +
     backupCardHTML() +
     `<h3 class="st-h">${escHTML(L('Affichage', 'Display'))}</h3>` +
@@ -685,6 +685,7 @@ function renderSettings() {
     `${escHTML(t('dcBtn'))}</button>` +
     '</div>' +
     '</div>' +
+    (isIOS || isAndroid ? '' : installHTML()) +
     '<p class="st-links">' +
     `<a href="#" id="st-keys">${escHTML(L('Raccourcis', 'Shortcuts'))}</a>` +
     `<a href="tuto.html?lang=${lang}">${escHTML(L('Tuto Planifier', 'Plan tutorial'))}</a>` +
@@ -1053,11 +1054,6 @@ $('#scrim').onclick = closeDrawer;
 $$('.nav-item[data-view]').forEach(b => {
   b.onclick = () => setView(b.dataset.view);
 });
-$$('.grp-head').forEach(b => {
-  b.onclick = () => {
-    b.closest('.grp').classList.toggle('open');
-  };
-});
 $('#trk-add').onclick = () => {
   if (cfg.custom) return;
   closeDrawer();
@@ -1112,12 +1108,6 @@ $('#habit-sw').onclick = e => {
   if (b.dataset.hs === '+') openCustom(true);
   else if (b.dataset.hs !== curView) setView(b.dataset.hs);
 };
-
-function openGroupOf(v) {
-  const b = $(`.nav-item[data-view="${v}"]`);
-  const g = b && b.closest('.grp');
-  if (g) g.classList.add('open');
-}
 
 /* Halo d'ambiance dynamique selon la page */
 const AMB = {
@@ -1223,7 +1213,6 @@ function setView(v) {
     lastSavedView = v;
     store.set(KLAST, v);
   }
-  openGroupOf(v);
   setAmbient(v);
   if (!same) $('main').setAttribute('data-dir', enterDir(prevView, v));
   $$('.nav-item[data-view]').forEach(b => {
@@ -1858,8 +1847,10 @@ $('#fab').onclick = () => {
 $('#e-val-wrap').onclick = e => {
   const p = e.target.closest('[data-v]');
   if (p) {
+    /* une duree toute prete : un toucher et c'est note (avec « Annuler ») */
     entryVal = +p.dataset.v;
     paintVal('tap');
+    saveEntry(true);
     return;
   }
   const b = e.target.closest('[data-d]');
@@ -1905,8 +1896,8 @@ $('#e-cats').onclick = e => {
     x.classList.toggle('on', x === b);
   });
 };
-$('#e-save').onclick = () => {
-  const old = data[cur][editDate];
+function saveEntry(quick) {
+  const v = cur, k = editDate, old = data[v][k];
   if (cur === 'gym') {
     /* dans l'ordre des activites ; cat = la premiere (ancien format,
        lu par le bilan, les rangs et les anciennes versions) */
@@ -1927,7 +1918,19 @@ $('#e-save').onclick = () => {
   pulseKey = editDate;
   $('#entry-dlg').close();
   renderTracker();
-};
+  if (!quick) return;
+  const now = data[v][k];
+  window.jdToast(t('noted') + valueText(TRACKERS[v], now), t('undo'), () => {
+    if (!data[v]) return;
+    if (old) data[v][k] = old; else delete data[v][k];
+    saveData();
+    markEdit(v, k, now);
+    if (cur === v) renderTracker();
+    document.dispatchEvent(new CustomEvent('justdo:action',
+      { detail: { kind: 'entry', date: k } }));
+  });
+}
+$('#e-save').onclick = () => saveEntry(false);
 $('#e-del').onclick = () => {
   const v = cur, k = editDate, old = data[v][k];
   /* la serie, les rangs et la synchro suivent aussi une suppression */

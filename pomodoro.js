@@ -20,14 +20,14 @@
       start: 'Démarrer', pause: 'Pause',
       reset: 'Réinitialiser', skip: 'Passer',
       settings: 'Réglages',
-      tasks: 'Tâches', actions: 'Actions',
+      tasks: 'Tâches',
       addTask: '+ Ajouter une tâche',
       titlePh: 'Que dois-tu accomplir ?',
       notePh: 'Ajouter une note (optionnel)...',
       estLab: 'Pomodoros estimés (terminés / objectif)',
       edit: 'Éditer', save: 'Enregistrer', cancel: 'Annuler',
       del: 'Supprimer', emptyTasks: 'Aucune tâche pour le moment.',
-      clearDone: 'Supprimer les tâches terminées',
+      clearDone: 'Enlever les terminées',
       unchkAll: 'Tout décocher',
       clearAll: 'Tout effacer',
       pomos: 'Pomos', finishAt: 'Fin estimée',
@@ -72,14 +72,14 @@
       start: 'Start', pause: 'Pause',
       reset: 'Reset', skip: 'Skip',
       settings: 'Settings',
-      tasks: 'Tasks', actions: 'Actions',
+      tasks: 'Tasks',
       addTask: '+ Add task',
       titlePh: 'What are you working on?',
       notePh: 'Add a note (optional)...',
       estLab: 'Estimated pomodoros (done / target)',
       edit: 'Edit', save: 'Save', cancel: 'Cancel',
       del: 'Delete', emptyTasks: 'No tasks yet.',
-      clearDone: 'Clear completed tasks',
+      clearDone: 'Clear completed',
       unchkAll: 'Uncheck all',
       clearAll: 'Clear all',
       pomos: 'Pomos', finishAt: 'Finish at',
@@ -135,7 +135,6 @@
   var st = loadSt();
   var tickId = null;
   var editId = null;
-  var menuOpen = false;
 
   function loadS() {
     var r = store.get(KS, {}) || {};
@@ -946,23 +945,9 @@
           dayHTML() +
         '</div>' +
 
+        '<div class="pomo-side">' +
         '<div class="pomo-head">' +
           '<span>' + tr('tasks') + '</span>' +
-          '<div class="menu-wrap">' +
-            '<button class="ghost sm" id="p-menu-btn">' +
-              tr('actions') +
-              '<svg viewBox="0 0 24 24" width="12" height="12" ' +
-                'aria-hidden="true" style="margin-left:4px;' +
-                'vertical-align:-1px"><path d="M6 9l6 6 6-6" ' +
-                'fill="none" stroke="currentColor" stroke-width="2.4" ' +
-                'stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-              '</button>' +
-            '<div class="menu' + (menuOpen ? '' : ' hidden') + '" id="p-menu">' +
-              '<button id="p-clr-done">' + tr('clearDone') + '</button>' +
-              '<button id="p-unchk-all">' + tr('unchkAll') + '</button>' +
-              '<button id="p-clr-all">' + tr('clearAll') + '</button>' +
-            '</div>' +
-          '</div>' +
         '</div>' +
 
         fromListHTML() +
@@ -981,8 +966,17 @@
               '<span>' + tr('pomos') + ' :<b>' + totDone + ' / ' +
                 totEst + '</b></span>' +
               '<span>' + tr('finishAt') + ' :<b>' + endStr + '</b></span>' +
+            '</div>' +
+            /* seulement ce qui sert maintenant, sans menu a ouvrir */
+            '<div class="pomo-acts">' +
+              (tasks.some(function (x) { return x.checked; })
+                ? '<button type="button" class="ghost sm" id="p-clr-done">' + tr('clearDone') + '</button>' +
+                  '<button type="button" class="ghost sm" id="p-unchk-all">' + tr('unchkAll') + '</button>'
+                : '') +
+              '<button type="button" class="ghost sm" id="p-clr-all">' + tr('clearAll') + '</button>' +
             '</div>'
           : '') +
+        '</div>' +
       '</div>' +
 
       '<dialog id="pomo-dlg">' +
@@ -1182,13 +1176,6 @@
       if (window.jdToast) window.jdToast(tr('kept').replace('{n}', MINI / 60));
     };
 
-    var mb = $('#p-menu-btn', root);
-    if (mb) mb.onclick = function (e) {
-      e.stopPropagation();
-      menuOpen = !menuOpen;
-      render();
-    };
-
     var cd = $('#p-clr-done', root);
     if (cd) cd.onclick = function () {
       dropTasks(function (x) { return x.checked; }, tr('cleared'));
@@ -1196,7 +1183,6 @@
     var ua = $('#p-unchk-all', root);
     if (ua) ua.onclick = function () {
       tasks.forEach(function (x) { x.checked = false; });
-      menuOpen = false;
       saveT(); render();
     };
     var ca = $('#p-clr-all', root);
@@ -1336,7 +1322,6 @@
   function dropTasks(test, msg) {
     var old = tasks.slice(), active = st.activeId;
     var gone = old.filter(test);
-    menuOpen = false;
     if (!gone.length) { render(); return; }
     tasks = old.filter(function (x) { return !test(x); });
     if (gone.some(function (x) { return x.id === active; })) st.activeId = null;

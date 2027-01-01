@@ -22,13 +22,14 @@
   function bootDone() {
     var b = document.getElementById('boot');
     if (!b) return;
-    /* au moins ~0,6 s depuis l'ouverture, pour ne pas faire un flash */
-    var wait = Math.max(0, 600 - performance.now());
+    /* au moins ~0,35 s depuis l'ouverture, pour ne pas faire un flash ;
+       apres, on n'attend plus : l'app est prete, on la montre */
+    var wait = Math.max(0, 350 - performance.now());
     setTimeout(function () {
       b.classList.add('out');
       setTimeout(function () {
         if (b.parentNode) b.parentNode.removeChild(b);
-      }, 500);
+      }, 220);
     }, wait);
   }
   document.addEventListener('DOMContentLoaded', function () {

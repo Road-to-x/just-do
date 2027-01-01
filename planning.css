@@ -548,25 +548,32 @@ textarea.pl-input { resize: vertical; line-height: 1.45; }
   font-weight: 560;
 }
 .pl-tools .pl-btn-ghost svg { width: 15px; height: 15px; opacity: .8; }
-.pl-set { flex: 1 1 100%; border: 1px solid var(--line); border-radius: 14px; }
-.pl-set summary {
+.pl-set { margin-top: 8px; }
+.pl-set h4, .pl-more h4 { padding: 0 4px; font-size: 15px; font-weight: 720; }
+.pl-set-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.pl-tile {
   display: flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 42px;
-  padding: 6px 14px;
-  color: #c9cbd8;
-  font-size: 13px;
-  font-weight: 560;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--pl-card);
+  color: var(--txt);
+  text-align: left;
+  text-decoration: none;
   cursor: pointer;
-  list-style: none;
+  transition: border-color .2s, transform .3s var(--spring);
 }
-.pl-set summary::-webkit-details-marker { display: none; }
-.pl-set summary span { flex: 1; }
-.pl-set summary svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
-.pl-set[open] summary svg:last-child { transform: rotate(90deg); }
-.pl-set-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 2px 10px 12px; }
-.pl-set-g .pl-btn { width: 100%; }
+.pl-tile:active { transform: scale(.97); }
+.pl-tile svg { flex: none; width: 19px; height: 19px; margin-top: 1px; fill: none; stroke: var(--pg); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pl-tile span { display: grid; gap: 2px; min-width: 0; }
+.pl-tile b { font-size: 13.5px; font-weight: 680; line-height: 1.3; }
+.pl-tile small { color: var(--mut); font-size: 12px; line-height: 1.35; }
+@media (hover: hover) { .pl-tile:hover { border-color: var(--pg-l); } }
+@media (min-width: 760px) { .pl-set-g { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* la semaine en 7 touches */
 .pl-strip { display: grid; grid-template-columns: 26px repeat(7, 1fr) 26px; align-items: stretch; gap: 2px; touch-action: pan-y; }
@@ -680,7 +687,6 @@ textarea.pl-input { resize: vertical; line-height: 1.45; }
 }
 /* dans la journee : pas de cadre autour, les taches suffisent */
 .pl-todo.is-day { padding: 0; border: 0; background: none; }
-.pl-todo.is-day .pl-tasks + .pl-quick { margin-top: 8px; }
 .pl-todo.is-day .pl-task { background: rgba(255, 255, 255, .04); border-color: var(--line); }
 .pl-todo-head {
   display: flex;
@@ -862,6 +868,13 @@ textarea.pl-input { resize: vertical; line-height: 1.45; }
 .pl-ev.is-soft .pl-ev-card { border-color: transparent; background: none; }
 .pl-ev.is-soft .pl-ev-main { display: flex; align-items: baseline; justify-content: flex-start; flex-wrap: wrap; gap: 0 8px; align-content: center; }
 .pl-ev.is-soft .pl-ev-title { color: #c9cbd8; font-weight: 560; font-size: 14px; }
+/* sommeil : la nuit en vert fonce, le reveil en vert clair */
+.pl-ev.t-sleep .pl-ev-time b { color: #8fe9b9; }
+.pl-ev.t-sleep .pl-ev-card { border-color: rgba(127, 233, 176, .5); background: rgba(127, 233, 176, .2); }
+.pl-ev.t-sleep .pl-ev-title { color: #d6ffe7; font-weight: 650; }
+.pl-ev.t-sleep.is-bed .pl-ev-time b { color: #3fb97c; }
+.pl-ev.t-sleep.is-bed .pl-ev-card { border-color: #17714a; background: #0a3a22; }
+.pl-ev.t-sleep.is-bed .pl-ev-title { color: #b9ecd0; }
 .pl-ev.is-past { opacity: .62; }
 .pl-ev.is-done .pl-ev-title { color: #9fe8be; }
 .pl-ev.is-struck { opacity: .5; }
@@ -1156,6 +1169,40 @@ textarea.pl-input { resize: vertical; line-height: 1.45; }
 .pl-cat input:disabled + span { opacity: .35; }
 .pl-cat:active span { transform: scale(.95); }
 .pl-dlg-acts { flex-wrap: wrap; }
+/* telephone : « Enregistrer » en grand, les autres dessous, rien de coupe */
+@media (max-width: 520px) {
+  .pl-dlg .dlg-actions { flex-wrap: wrap; }
+  .pl-dlg .dlg-actions .sp { display: none; }
+  .pl-dlg .dlg-actions > button { flex: 1 1 auto; min-height: 44px; }
+  .pl-dlg .dlg-actions > .primary { order: -1; flex-basis: 100%; min-height: 48px; }
+}
+/* oui / non : les memes interrupteurs que dans les reglages de Focus */
+.pl-dlg .pl-timed, .pl-dlg .pl-weekly:not([hidden]), .pl-dlg .pl-daily { display: flex; flex-direction: row-reverse; justify-content: space-between; min-height: 44px; margin-top: 8px; font-size: 14.5px; }
+.pl-dlg .pl-check input {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  border-radius: 99px;
+  background: var(--line2);
+  cursor: pointer;
+  transition: background .25s;
+}
+.pl-dlg .pl-check input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform .25s var(--ease);
+}
+.pl-dlg .pl-check input:checked { background: var(--pg); }
+.pl-dlg .pl-check input:checked::after { transform: translateX(18px); }
 
 
 /* ---------- 12. Message ---------- */
@@ -1439,8 +1486,6 @@ html.perf-mode .pl-task-t { transition: none; }
 }
 @keyframes plBye { to { opacity: 0; visibility: hidden; } }
 .pl-quick.auto .pl-quick-when > [data-act="quickWhen"] { display: none; }
-.pl-quick.is-day { padding: 0; border: 0; background: none; }
-.pl-tasks + .pl-quick.is-day { margin-top: 10px; }
 
 /* liste vide : une phrase, trois exemples a toucher */
 .pl-l0 { padding: 26px 18px; text-align: center; }
@@ -1461,30 +1506,9 @@ html.perf-mode .pl-task-t { transition: none; }
 
 /* premiere fois : l'essentiel d'abord */
 .pl-go { width: 100%; min-height: 50px; font-size: 16px; }
-.pl-more { border: 1px solid var(--line); border-radius: var(--rad); }
-.pl-more summary {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 60px;
-  padding: 10px 16px;
-  cursor: pointer;
-  list-style: none;
-}
-.pl-more summary::-webkit-details-marker { display: none; }
-.pl-more summary svg {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: var(--pg);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-}
 .pl-more .pl-num, .pl-one .pl-num { display: none; }
-.pl-more summary b { display: block; font-size: 14.5px; font-weight: 680; }
-.pl-more summary small { color: var(--mut); font-size: 12.5px; }
-.pl-more .pl-cards { padding: 0 10px 12px; }
+.pl-more { margin-top: 10px; }
+.pl-more > p { margin: 2px 0 12px; padding: 0 4px; color: var(--mut); font-size: 13px; }
 
 /* le titre est deja dans la barre du haut : garde pour les lecteurs d'ecran */
 .pl-sc-list .pl-head-tx, .pl-sc-board .pl-head-tx,
@@ -1558,9 +1582,7 @@ html.perf-mode .pl-task-t { transition: none; }
 }
 .pl-holi-ask > p { margin: 6px 0 10px; color: var(--mut); font-size: 13px; line-height: 1.45; }
 .pl-holi-ask .pl-pills { margin-bottom: 8px; }
-.pl-holi-help { margin-bottom: 6px; color: var(--mut); font-size: 12.5px; }
-.pl-holi-help summary { cursor: pointer; }
-.pl-holi-help p { margin-top: 6px; line-height: 1.6; }
+.pl-holi-help { margin-bottom: 6px; color: var(--mut); font-size: 12.5px; line-height: 1.6; }
 .pl-holi-list { display: grid; gap: 6px; margin: 4px 0 12px; list-style: none; }
 .pl-holi-list li {
   display: flex;

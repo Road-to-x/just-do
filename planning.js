@@ -20,7 +20,7 @@
   /* couleurs par type (les cours ont la couleur de leur matiere) */
   const TYPE_COL = {
     prod: '#9aa4ff', sport: '#ff7a7a', hobby: '#4fd1a1', meal: '#f0b438',
-    sleep: '#8f95d6', travel: '#8a8a9c', task: '#d4af5a', school: '#6fa8ff'
+    sleep: '#7fe9b0', travel: '#8a8a9c', task: '#d4af5a', school: '#6fa8ff'
   };
   const SUBJECT_COLS = ['#6fa8ff', '#ff8f6b', '#4fd1a1', '#c58bff',
     '#f0b438', '#ff6b9a', '#4cc3e8', '#a3d955', '#ffb86b', '#8f95ff'];
@@ -1129,6 +1129,12 @@
     return [s.id];
   }
   const isDone = (k, u) => !!(D.done[k] && D.done[k][u]);
+  /* la derniere chose du jour vient d'etre cochee : on le fete */
+  function winToday(k) {
+    if (k !== todayKey() || !window.JustDoFx) return;
+    const pr = progress(day0());
+    if (pr.total > 1 && pr.done === pr.total) setTimeout(() => window.JustDoFx.win(), 260);
+  }
   function setDone(k, u, on) {
     if (!on || D.ticks[k + '|' + u]) D.ticks[k + '|' + u] = Date.now();
     if (on) {
@@ -1358,18 +1364,19 @@
     (w && w.start != null ? ' · ' + toHHMM(w.start) +
       (w.end != null ? ' – ' + toHHMM(w.end) : '') : '');
 
-  /* La ligne d'ajout, commune a la Liste et a la vue Jour (day = le jour) */
+  /* La ligne d'ajout : la meme, au meme endroit, en Liste, Jour, Semaine et
+     Mois (day = le jour ou va la tache si aucun jour n'est ecrit) */
   function quickForm(day) {
     const where = ui.quick || 'today';
     return '<form class="pl-quick' + (day ? ' is-day' : '') + '" data-form="quick" ' +
       'autocomplete="off"' + (day ? ' data-k="' + day + '"' : '') + '>' +
       '<input class="pl-input pl-grow" name="q" maxlength="80" enterkeyhint="done" ' +
-      'placeholder="' + esc(day ? t('Ajouter : maths 17h', 'Add: maths 5pm')
+      'placeholder="' + esc(day && D.view === 'day' ? t('Ajouter : maths 17h', 'Add: maths 5pm')
         : t('Ex. : maths demain 17h', 'E.g. maths tomorrow 5pm')) +
       '" aria-label="' + esc(t('Nouvelle tâche', 'New task')) + '">' +
-      (day ? '<button type="button" class="pl-icon-btn pl-quick-more" data-act="quickMore" ' +
+      '<button type="button" class="pl-icon-btn pl-quick-more" data-act="quickMore" ' +
         'aria-label="' + t('Avec plus d\'options', 'With more options') + '" title="' +
-        t('Jour, durée, répétition…', 'Day, length, repeat…') + '">' + ICO.tune + '</button>' : '') +
+        t('Jour, durée, répétition…', 'Day, length, repeat…') + '">' + ICO.tune + '</button>' +
       '<button type="submit" class="pl-btn pl-btn-primary pl-quick-go" aria-label="' +
       t('Ajouter', 'Add') + '">' + ICO.plus + '</button>' +
       '<div class="pl-quick-when"' + (day ? ' hidden' : ' role="radiogroup"') + '>' +
@@ -1556,7 +1563,7 @@
       (count ? '<span class="pl-lcount">' + count + '</span>' : '') + '</div>' +
       (body ? '<ul class="pl-tasks">' + body + '</ul>'
         : '<p class="pl-empty">' + empty + '</p>') + '</section>';
-    const head = headHtml(t('Tâches pour aujourd\'hui', 'Tasks for today'), '',
+    const head = headHtml(t('Tâches du jour', 'Tasks for today'), '',
       viewSwitch() + (counted.length ? '<div class="pl-ring" style="--p:' + pct + '" title="' +
       t('Faites aujourd\'hui', 'Done today') + '"><b>' + pct + '%</b></div>' : '')) + quickForm() +
       examRow(tk);
@@ -1657,7 +1664,7 @@
     }
     setTaskDone(k, x, !x.done);
     save();
-    if (x.done) vib(8);
+    if (x.done) { vib(8); winToday(k); }
     /* la coche d'abord, puis la ligne glisse a sa nouvelle place */
     const li = calm() ? null : root().querySelector('.pl-li[data-id="' + id + '"]');
     if (!li) { render(); return; }
@@ -1858,7 +1865,6 @@
     ui.focusQuick = false;
     ui.said = '';
     ui.fresh = null;
-    if (sc === 'rhythm') bindRhythm(r);
     if (sc === 'review' && ui.grid.view !== 'list') mountGrid(r);
     if (sc === 'board') afterBoard(r);
     ui.lastView = sc === 'board' ? D.view : sc;
@@ -2243,11 +2249,9 @@
         '<div class="pl-cards pl-one">' + c1 + '</div>' +
         btn('generate', t('Créer ma semaine', 'Build my week'), ICO.spark,
           'pl-btn-primary pl-go') +
-        '<details class="pl-more"' + (ui.more ? ' open' : '') + '><summary>' + ICO.tune +
-        '<span><b>' + t('Sport, loisirs, révisions, vacances', 'Workouts, free time, study, ' +
-          'holidays') + '</b><small>' + t('Déjà réglés. Change-les maintenant ou plus tard.',
-          'Already set. Change them now or later.') + '</small></span></summary>' +
-        '<div class="pl-cards">' + c2 + c3 + c4 + c5 + '</div></details>';
+        '<section class="pl-more"><h4>' + t('Déjà réglé pour toi', 'Already set for you') +
+        '</h4><p>' + t('Change-le maintenant ou plus tard.', 'Change it now or later.') + '</p>' +
+        '<div class="pl-cards">' + c2 + c3 + c4 + c5 + '</div></section>';
     }
     return headHtml(t('Ta journée type', 'Your typical day'),
       t("Quelques réglages, et l'app construit ta semaine autour de tes cours.",
@@ -2324,6 +2328,8 @@
     const pr = progress(today);
     const pct = pr.total ? Math.round(pr.done / pr.total * 100) : 0;
     const day = D.view === 'day';
+    /* le jour vise par la ligne d'ajout : celui qu'on regarde, sinon aujourd'hui */
+    const to = day ? dkey(ui.cursor) : todayKey();
     const pill = '<div class="pl-pill-prog" title="' +
       t('Validés aujourd\'hui', 'Done today') + '"><i style="--p:' + pct +
       '"></i><span><b>' + pr.done + '/' + pr.total + '</b></span></div>';
@@ -2336,28 +2342,39 @@
           'aria-label="' + t('Suivant', 'Next') + '">' + ICO.right + '</button>' +
           (isCurrentPeriod() ? pill : '<button type="button" class="pl-today" ' +
             'data-act="today">' + t("Aujourd'hui", 'Today') + '</button>') + '</div>') +
+      (to < todayKey() ? '' : quickForm(to)) +
       '<div class="pl-view pl-in-' + ui.dir + '" data-noswipe>' +
       (D.view === 'week' ? weekHtml() : D.view === 'month' ? monthHtml() :
         dayHtml()) + '</div>' +
       '<div class="pl-tools">' +
-      (day ? '' : btn('addTask', t('Ajouter une tâche', 'Add a task'), ICO.plus,
-        'pl-btn-primary') + (EX() ? btn('exam', t('J\'ai un examen', 'I have an exam'),
-        ICO.exam, 'pl-btn-ghost') : '')) +
+      (day || !EX() ? '' : btn('exam', t('J\'ai un examen', 'I have an exam'),
+        ICO.exam, 'pl-btn-ghost')) +
       btn('export', t('Exporter ma journée', 'Export my day'), ICO.share, 'pl-btn-ghost') +
-      '<details class="pl-set"' + (ui.tools ? ' open' : '') + '><summary>' + ICO.tune +
-      '<span>' + t('Réglages du planning', 'Schedule settings') + '</span>' + ICO.right +
-      '</summary><div class="pl-set-g">' +
-      btn('rhythm', t('Ma journée type', 'My typical day'), ICO.tune, 'pl-btn-ghost') +
-      btn('editTT', t('Emploi du temps', 'Timetable'), ICO.cal, 'pl-btn-ghost') +
-      '<label class="pl-btn pl-btn-ghost" title="' + t('Prendre mon emploi du ' +
-        'temps en photo', 'Snap my timetable') + '">' + ICO.cam + '<span>' +
-      t('Photo EDT', 'Snap timetable') + '</span><input type="file" ' +
-      'accept="image/*" capture="environment" data-in="photo" hidden></label>' +
-      btn('ics', t('Vers mon agenda', 'To my calendar'), ICO.bell, 'pl-btn-ghost',
-        ' title="' + t('Ton calendrier te prévient 10 min avant chaque créneau',
-          'Your calendar alerts you 10 min before each slot') + '"') +
-      btn('repropose', t('Re-proposer les plages', 'Re-suggest blocks'),
-        ICO.spark, 'pl-btn-ghost') + tutoBtn() + '</div></details></div>';
+      '</div>' + toolsHtml();
+  }
+
+  /* Les reglages du planning : tous visibles, chacun dit a quoi il sert */
+  function toolsHtml() {
+    const in_ = (ico, title, sub) => ico + '<span><b>' + title + '</b><small>' + sub +
+      '</small></span>';
+    const tile = (act, ico, title, sub) => '<button type="button" class="pl-tile" data-act="' +
+      act + '">' + in_(ico, title, sub) + '</button>';
+    return '<section class="pl-set"><h4>' + t('Réglages du planning', 'Schedule settings') +
+      '</h4><div class="pl-set-g">' +
+      tile('rhythm', ICO.tune, t('Ma journée type', 'My typical day'),
+        t('Réveil, coucher, sport, vacances', 'Wake up, bedtime, sport, holidays')) +
+      tile('editTT', ICO.cal, t('Emploi du temps', 'Timetable'),
+        t('Changer mes heures de cours', 'Change my class hours')) +
+      '<label class="pl-tile">' + in_(ICO.cam, t('Photo', 'Photo'),
+        t('Relire mon emploi du temps', 'Read my timetable again')) +
+      '<input type="file" accept="image/*" capture="environment" data-in="photo" hidden></label>' +
+      tile('ics', ICO.bell, t('Vers mon agenda', 'To my calendar'),
+        t('Il te prévient 10 min avant', 'It alerts you 10 min before')) +
+      tile('repropose', ICO.spark, t('Re-proposer les plages', 'Re-suggest blocks'),
+        t('Cherche d\'autres trous libres', 'Looks for other free gaps')) +
+      '<a class="pl-tile" href="tuto.html?lang=' + (isEN() ? 'en' : 'fr') + '">' +
+      in_(ICO.play, t('Tuto', 'Tutorial'), t('Comment ça marche', 'How it works')) +
+      '</a></div></section>';
   }
 
   /* ---------- Vue Jour ----------
@@ -2371,7 +2388,7 @@
       travel: t('Trajet', 'Commute'), task: t('Tâche', 'Task')
     }[type] || '';
   }
-  const colOf = (s) => s.color || TYPE_COL[s.type] || '#9aa4ff';
+  const colOf = (s) => s.color || (isBedSlot(s) ? '#1f9a5b' : TYPE_COL[s.type]) || '#9aa4ff';
 
   /* Bouton Focus : lance le Pomodoro sur ce creneau ou cette tache
      (seulement aujourd'hui, et pas une fois l'heure passee) */
@@ -2462,7 +2479,7 @@
     const soft = s.type === 'sleep' || s.type === 'meal' || s.type === 'travel';
     const sub = slotSub(s);
     const bed = s.gen && isBedSlot(s);
-    return '<li class="pl-ev t-' + s.type + (done ? ' is-done' : '') + (soft ? ' is-soft' : '') +
+    return '<li class="pl-ev t-' + s.type + (isBedSlot(s) ? ' is-bed' : '') + (done ? ' is-done' : '') + (soft ? ' is-soft' : '') +
       (state.past ? ' is-past' : '') + (s.type === 'school' ? ' is-class' : '') +
       (s.task && s.task.struck ? ' is-struck' : '') +
       '" style="--c:' + colOf(s) + ';--h:' + (soft ? 36 : 46 + Math.round(Math.min(180, dur) / 9)) +
@@ -2613,13 +2630,12 @@
       '<button type="button" class="pl-pill" data-act="holSettings">' +
       t('Autre / outre-mer', 'Other') + '</button>' +
       z('none', t('Pas en France', 'Not in France')) + '</div>' +
-      '<details class="pl-holi-help"><summary>' + t('Je ne connais pas ma zone',
-        "I don't know my zone") + '</summary><p><b>A</b> : Besançon, ' +
+      '<p class="pl-holi-help"><b>A</b> : Besançon, ' +
       'Bordeaux, Clermont-Ferrand, Dijon, Grenoble, Limoges, Lyon, Poitiers' +
       '<br><b>B</b> : Aix-Marseille, Amiens, Lille, Nancy-Metz, Nantes, ' +
       'Nice, Normandie, Orléans-Tours, Reims, Rennes, Strasbourg' +
       '<br><b>C</b> : Créteil, Montpellier, Paris, Toulouse, Versailles</p>' +
-      '</details><button type="button" class="pl-link" data-act="holLater">' +
+      '<button type="button" class="pl-link" data-act="holLater">' +
       t('Plus tard', 'Later') + '</button></section>';
   }
 
@@ -2692,7 +2708,7 @@
       (!todo.length && k < tk ? '' : '<section class="pl-todo is-day">' +
         (todo.length ? '<div class="pl-todo-head"><h4>' + t('À faire', 'To do') + '</h4></div>' +
           '<ul class="pl-tasks">' + todo.map((x) => taskRow(x, k)).join('') + '</ul>' : '') +
-        (k < tk ? '' : quickForm(k) + examRow(k)) + '</section>') +
+        (k < tk ? '' : examRow(k)) + '</section>') +
       '</div><section class="pl-flow">' + (isToday && (rest.length || gone.length)
         ? '<div class="pl-todo-head"><h4>' + (rest.length ? t('La suite', 'Coming up') : '') +
           '</h4>' + pastBtn + '</div>' : '') +
@@ -2833,8 +2849,6 @@
   function afterBoard(r) {
     /* cocher une case ne rejoue plus l'entree de toute la journee */
     ui.dir = 'n';
-    const set = r.querySelector('.pl-set');
-    if (set) set.addEventListener('toggle', () => { ui.tools = set.open; });
     if (D.view === 'week') {
       const td = r.querySelector('.pl-wcol.is-today');
       const box = r.querySelector('.pl-week');
@@ -3637,11 +3651,12 @@
         break;
       case 'quickMore': {
         /* ce qui est deja ecrit part dans la fenetre complete */
-        const q = el.closest('form').elements.q;
+        const fm = el.closest('form');
+        const q = fm.elements.q;
         const w = readWhen(q.value);
         const v = q.value.trim();
         q.value = '';
-        openTask(w && w.date ? w.date : dkey(ui.cursor), null, v
+        openTask(placeOf(w, fm.dataset.k || ui.quick || 'today') || todayKey(), null, v
           ? { title: w ? w.title : v, start: w ? w.start : null, end: w ? w.end : null } : null);
         break;
       }
@@ -3665,7 +3680,7 @@
         const on = !isDone(k, u);
         setDone(k, u, on);
         save();
-        if (on) vib(8);
+        if (on) { vib(8); winToday(k); }
         render();
         popAt(u, k);
         break;
@@ -3675,7 +3690,7 @@
         if (!x) return;
         setTaskDone(k, x, !x.done);
         save();
-        if (x.done) vib(8);
+        if (x.done) { vib(8); winToday(k); }
         render();
         popTask(id);
         break;
@@ -4016,12 +4031,6 @@
       applyRhythm('hobby');
     }
   }
-  /* tout passe par onChange / onClick ; ici, juste les reglages deplies */
-  function bindRhythm(r) {
-    const d = r.querySelector('.pl-more');
-    if (d) d.addEventListener('toggle', () => { ui.more = d.open; });
-  }
-
   /* glisser gauche / droite sur la vue : jour / semaine / mois suivant */
   let sw = null;
   function onTouchStart(e) {

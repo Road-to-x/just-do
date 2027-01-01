@@ -34,13 +34,6 @@
   from { transform: translate3d(0, 100%, 0); }
 }
 
-@keyframes menuIn {
-  from {
-    opacity: 0;
-    transform: translate3d(0, -4px, 0) scale(.92);
-  }
-}
-
 @keyframes bdIn {
   from { opacity: 0; }
 }
@@ -424,6 +417,12 @@ html.perf-mode .t-edit {
     height: 150px;
   }
 }
+
+/* recompense : etincelles, points gagnes, confettis (fx.js) */
+.fx-bit, .fx-conf, .fx-pts { position: absolute; left: 0; top: 0; }
+.fx-bit { width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; }
+.fx-conf { width: 8px; height: 13px; border-radius: 2px; }
+.fx-pts { color: #ffd86b; font-family: inherit; font-size: 19px; font-weight: 850; font-style: normal; white-space: nowrap; text-shadow: 0 1px 8px rgba(0, 0, 0, .9); }
 
 /* Mode Performance et mouvement reduit : couche coupee */
 html.perf-mode #fx-layer { display: none; }

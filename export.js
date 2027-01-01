@@ -40,7 +40,8 @@
 
   /* couleur d'une case de la grille [fond, contour] (mêmes teintes que l'app) */
   const CELL = {
-    'c-gd': ['rgba(10,118,62,0.9)', '#1ee883'], 'c-g': ['rgba(78,222,146,0.5)', '#9effc8'],
+    'c-gd': ['#0c7040', '#1fa463'], 'c-gl': ['#7fdcab', '#bdf5d6'],
+    'c-g': ['rgba(78,222,146,0.5)', '#9effc8'],
     'c-y': ['rgba(218,156,36,0.6)', '#ffd86b'], 'c-r': ['rgba(206,56,62,0.6)', '#ff7b80'],
     'c-x': ['rgba(92,92,110,0.55)', '#9696aa']
   };
