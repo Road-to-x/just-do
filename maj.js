@@ -3,16 +3,49 @@
    S'affiche une seule fois par version publiee.
    Fenetre "Rejoins-nous" (Discord) : une seule fois, a la 2e visite,
    jamais pendant la meme visite que les nouveautes.
-   Pour annoncer une version : ajoute un bloc en HAUT de NOTES. Seuls
-   les MAX_SHOWN premiers blocs peuvent s'afficher : retire les autres.
+   Pour annoncer une version : ajoute un bloc en HAUT de NOTES. Un bloc
+   avec `need` attend que la condition soit vraie ; sinon, le suivant.
    ========================================================================== */
 (function () {
   'use strict';
 
   var K_SEEN = 'justdo-seen-version';
-  var MAX_SHOWN = 3;
+  var MAX_SHOWN = 1;                     /* un seul message a la fois */
 
   var NOTES = [
+    {
+      v: '1.12.0',
+      hero: 'duo',
+      /* annonce seulement quand le serveur a ouvert l'evenement */
+      need: function () { return !!(window.JustDoDuo && window.JustDoDuo.live()); },
+      fr: {
+        title: 'Le duo est ouvert, et le classement repart de zéro',
+        items: [
+          ['Duo', 'invite un ami avec un code. Les jours où vous agissez tous ' +
+          'les deux, +{n}\u00a0% de points. Mais si l\'un rate sa journée, elle ' +
+          'est ratée pour les deux.'],
+          ['Classement de la semaine', 'remis à zéro chaque dimanche à minuit. ' +
+          'Là depuis hier ? Tu peux quand même finir en tête.'],
+          ['Rappels', 'tes tâches à l\'heure, la suite de ta liste, la fin de ' +
+          'journée, une citation. Tu coupes ceux que tu ne veux pas dans ' +
+          'Paramètres.'],
+          ['Plus simple', 'plus de menus à déplier, tout est sous tes yeux.']
+        ]
+      },
+      en: {
+        title: 'Duo is open, and the leaderboard starts from zero',
+        items: [
+          ['Duo', 'invite a friend with a code. On days when you both take ' +
+          'action, +{n}% points. But if one of you misses a day, it\'s missed ' +
+          'for both.'],
+          ['Weekly leaderboard', 'reset every Sunday at midnight. Even if you ' +
+          'joined yesterday, you can finish first.'],
+          ['Reminders', 'your tasks on time, what\'s next on your list, the end ' +
+          'of the day, a quote. Turn off the ones you don\'t want in Settings.'],
+          ['Simpler', 'no more menus to unfold, everything is in front of you.']
+        ]
+      }
+    },
     {
       v: '1.10.0',
       hero: 'exam',
@@ -55,95 +88,6 @@
           'Your timetable in a minute: swipe over your class hours, that\'s it.',
           'Also: 21 achievements in Progress, a countdown on the home screen, ' +
           'and shortcuts when you long-press the Just do icon.'
-        ]
-      }
-    },
-    {
-      v: '1.7.0',
-      fr: {
-        title: 'Ton minuteur sonne comme tu veux, ta série se fête',
-        items: [
-          'Sonneries : choisis un son pour la fin du focus et un autre pour ' +
-          'la fin de la pause, parmi 8 sons ou ta propre musique (ses 15 ' +
-          'premières secondes, elle reste sur ton téléphone). Focus, puis ' +
-          'Réglages, tout en bas.',
-          'Même app fermée, ton téléphone te prévient : « Pause ! » à la fin ' +
-          'd\'un focus, « Au travail ! » à la fin d\'une pause. Il faut avoir ' +
-          'activé les rappels (Paramètres, Rappels).',
-          'Chaque matin à 8 h, ton objectif te rappelle pourquoi tu le fais. ' +
-          'Tu changes l\'heure ou tu l\'arrêtes dans Paramètres, Rappels.',
-          'Ta première action du jour allume la flamme : ta série monte sous ' +
-          'tes yeux, avec un message pour les jokers, les records et les ' +
-          'paliers (7, 30, 100 jours…). La fin d\'un pomodoro fait une onde ' +
-          'sur le cadran.',
-          'Vacances : choisis ta zone (A, B, C ou outre-mer) ou ajoute tes ' +
-          'propres périodes. Pendant les vacances, Planifier n\'affiche plus ' +
-          'tes cours ni tes trajets.',
-          'Corrigé : tes heures de sport suivent bien ta journée type, et le ' +
-          'message « +1 vote » ne cache plus ta série en haut.'
-        ]
-      },
-      en: {
-        title: 'Your timer rings your way, your streak gets celebrated',
-        items: [
-          'Sounds: pick one sound for the end of focus and another for the ' +
-          'end of a break, from 8 sounds or your own music (its first 15 ' +
-          'seconds, it stays on your phone). Focus, then Settings, at the bottom.',
-          'Even with the app closed, your phone lets you know: "Take a break!" ' +
-          'when a focus ends, "Back to work!" when a break ends. Reminders ' +
-          'must be on (Settings, Reminders).',
-          'Every morning at 8, your goal reminds you why you do it. Change ' +
-          'the time or turn it off in Settings, Reminders.',
-          'Your first action of the day lights the flame: your streak goes up ' +
-          'before your eyes, with a message for jokers, records and ' +
-          'milestones (7, 30, 100 days…). The end of a pomodoro sends a wave ' +
-          'across the dial.',
-          'Holidays: pick your zone (A, B, C or overseas) or add your own ' +
-          'periods. During holidays, Plan no longer shows your classes or trips.',
-          'Fixed: your workout hours follow your typical day, and the "+1 vote" ' +
-          'message no longer hides your streak at the top.'
-        ]
-      }
-    },
-    {
-      v: '1.5.1',
-      fr: {
-        title: 'Une liste ou un planning : à toi de choisir',
-        items: [
-          'Planifier la discipline a maintenant deux façons de s\'organiser. ' +
-          'Liste : tu notes ce que tu dois faire, tu coches. Planning : ta ' +
-          'journée heure par heure, comme avant. Tu changes quand tu veux, en haut.',
-          'Dans la liste : marque d\'une étoile tes 3 tâches importantes du ' +
-          'jour. Ce que tu n\'as pas fini passe tout seul au lendemain, et ' +
-          '« Plus tard » garde tes idées sans date.',
-          'Focus et ta liste sont reliés : lance une tâche avec Focus, elle se ' +
-          'coche des deux côtés quand tu as fini.',
-          'Sport : tu peux noter plusieurs activités le même jour (par exemple ' +
-          'Push + Cardio). Chacune compte comme une séance.',
-          'La photo de ton emploi du temps est bien mieux lue : tous tes ' +
-          'cours et leurs salles sont trouvés, les cours annulés sont laissés de côté.',
-          'Corrigé : l\'heure du dîner, du réveil et du coucher de ta journée ' +
-          'type s\'applique bien partout, et les changements de sport et de ' +
-          'loisirs comptent tout de suite.'
-        ]
-      },
-      en: {
-        title: 'A list or a schedule: your choice',
-        items: [
-          'Plan your discipline now has two ways to get organised. List: ' +
-          'write what you need to do, tick it. Schedule: your day hour by ' +
-          'hour, as before. Switch any time at the top.',
-          'In the list: star your 3 important tasks of the day. What you ' +
-          'did not finish moves to the next day on its own, and "Later" ' +
-          'keeps your undated ideas.',
-          'Focus and your list are linked: start a task with Focus and it ' +
-          'gets ticked on both sides when you are done.',
-          'Workout: you can log several activities on the same day (for ' +
-          'example Push + Cardio). Each one counts as a session.',
-          'Timetable photos are read much better: all your classes and ' +
-          'their rooms are found, cancelled classes are left out.',
-          'Fixed: the dinner, wake-up and bedtime of your typical day now ' +
-          'apply everywhere, and workout and hobby changes count right away.'
         ]
       }
     }
@@ -197,8 +141,10 @@
   function sectionHtml(note, L, first) {
     var c = note[L];
     var items = c.items.map(function (it) {
-      return '<li><i class="maj-dot"></i><span>' + esc(it) +
-        '</span></li>';
+      var t = typeof it === 'string' ? esc(it)
+        : '<b>' + esc(it[0]) + '</b>' + (L === 'en' ? ': ' : '\u00a0: ') +
+          esc(it[1].replace('{n}', boost()));
+      return '<li><i class="maj-dot"></i><span>' + t + '</span></li>';
     }).join('');
     return '<div class="maj-sec' + (first ? ' first' : '') + '">' +
       '<div class="maj-ver">' +
@@ -260,6 +206,47 @@
       '</svg></div>';
   }
 
+  /* Annonce du duo : ils courent, se tapent dans la main (+25 %), puis l'un
+     tombe, la flamme s'eteint, et l'autre le releve. Une boucle de 8 s. */
+  function duoHero(L) {
+    var run = function (x, cls) {
+      return '<g transform="translate(' + x + ' 104)"><g class="mjd-bob ' + cls + '">' +
+        '<path d="M0 0L4-30"/><circle cx="7" cy="-43" r="12"/>' +
+        '<path class="f1" d="M0 0L14 10L11 31M0 0L-6 17L-21 23M3-25L-9-14L-17-23M3-25L13-12L23-20"/>' +
+        '<path class="f2" d="M0 0L5 17L-3 34M0 0L9 14L-5 22M3-25L-5-11L6-5M3-25L9-11L-1-6"/></g></g>';
+    };
+    var clap = '<path d="M106 104L110 74M109 79L96 91L86 83M109 79L131 71L149 47' +
+      'M106 104L118 117L110 134M106 104L97 120L83 126"/><circle cx="112" cy="60" r="12"/>';
+    var flame = function (cls) {
+      return '<path class="' + cls + '" d="M150 4c1.500 6.500 9.500 10 9.500 18.500a9.500 9.500 0 0 1-19 0' +
+        'c0-4.500 2.500-7 4.500-9.500.6 2.600 1.600 3.800 3 4.500 0-5 .2-9 2-13.500z"/>';
+    };
+    var n = '+' + boost() + (L === 'en' ? '%' : '\u00a0%');
+    return '<div class="mje mjd" aria-hidden="true"><svg viewBox="0 0 300 146">' +
+      '<defs><clipPath id="mjd-c"><path d="M28 0H272V146H28z"/></clipPath></defs>' +
+      '<path class="mje-floor" d="M28 141H272"/>' +
+      '<g class="mjd-fl"><g class="mjd-beat">' + flame('on') + '</g></g>' +
+      '<g class="mjd-off">' + flame('') + '</g>' +
+      '<g class="mjd-run"><g clip-path="url(#mjd-c)"><path class="mjd-way" d="M20 141h12M70 141h12M120 141h12' +
+      'M170 141h12M220 141h12M270 141h12M320 141h12"/></g>' +
+      '<path class="mjd-wind" d="M52 74H68M44 90H64M134 82H148"/>' +
+      run(104, 'a') + run(188, 'b') + '</g>' +
+      '<g class="mjd-clap"><g class="a">' + clap + '</g>' +
+      '<g class="b" transform="matrix(-1 0 0 1 300 0)">' + clap + '</g></g>' +
+      '<path class="mjd-hit" d="M138 38l-5-5M162 38l5-5M134 49h-7M166 49h7"/>' +
+      '<g class="mjd-pts"><rect x="204" y="14" width="66" height="27" rx="13.500"/>' +
+      '<text x="237" y="33" text-anchor="middle">' + n + '</text></g>' +
+      '<g class="mjd-fall"><g class="mjd-pull a"><path d="M124 106L134 79M133 84L150 98L168 108M133 84L121 94L126 105' +
+      'M124 106L134 121L131 139M124 106L114 122L105 139"/><circle cx="138" cy="66" r="12"/></g>' +
+      '<g class="mjd-down b"><path d="M197 134L190 108M191 113L180 113L168 108M191 113L202 122L208 134' +
+      'M197 134L182 121L170 139M197 134L179 136L160 139"/><circle cx="187" cy="95" r="12"/></g>' +
+      '<path class="mjd-ouch" d="M203 84l6-5M206 94h8M196 76l3-7"/></g>' +
+      '</svg></div>';
+  }
+  function boost() {
+    return (window.JustDoDuo && window.JustDoDuo.boost()) || 25;
+  }
+
   /* La fenetre reste tant que « Compris » n'est pas touche : un clic a
      cote ou Echap ne la ferment pas. */
   function onKey(e) {
@@ -294,6 +281,7 @@
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-labelledby', 'maj-title');
     var hero = list[0].hero === 'exam' ? examHero(L) :
+      list[0].hero === 'duo' ? duoHero(L) :
       '<div class="maj-ico">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true">' +
       '<circle cx="12" cy="12" r="9"/>' +
@@ -348,7 +336,7 @@
 
   function pendingList(seen) {
     return NOTES.filter(function (n) {
-      return cmp(n.v, seen) > 0;
+      return cmp(n.v, seen) > 0 && (!n.need || n.need());
     }).slice(0, MAX_SHOWN);
   }
 
@@ -379,9 +367,18 @@
     /* Utilisateur existant qui n'a jamais vu cette fenetre. */
     if (seen === null) seen = '1.0.1';
 
-    var list = pendingList(seen);
-    if (!list.length) { maybeDiscord(); return; }
-    waitThenShow(list, latest);
+    var go = function () {
+      var list = pendingList(seen);
+      if (!list.length) { maybeDiscord(); return; }
+      waitThenShow(list, list[0].v);
+    };
+    /* la reponse du serveur arrive quelques secondes apres l'ouverture */
+    var top = NOTES[0];
+    if (!top.need || top.need() || cmp(top.v, seen) <= 0) { go(); return; }
+    var n = 0;
+    var timer = setInterval(function () {
+      if (top.need() || ++n >= 16) { clearInterval(timer); go(); }
+    }, 500);
   }
 
   /* ---------- Rejoins-nous (Discord) ---------- */

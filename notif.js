@@ -180,6 +180,12 @@
     });
     return out;
   }
+  const srvReady = () => !!(window.JustDoDuo && window.JustDoDuo.ready());
+  /* avant la v1.12 du serveur, l'heure du soir passe par push_save */
+  function oldHour(h) {
+    registration().then((reg) => reg.pushManager.getSubscription())
+      .then((sub) => sub && save(sub, h)).catch(() => { /* hors ligne */ });
+  }
   function sendPrefs() {
     const s = read();
     if (!s.on || !s.endpoint) return;
@@ -308,14 +314,18 @@
     const iosBlock = isIOS() && !standalone();
     const insecure = !window.isSecureContext && !iosBlock;
     const w = wantOf(s);
-    const duo = !!(window.JustDoDuo && window.JustDoDuo.live());
-    const rows = KINDS.filter((kd) => kd[0] !== 'duo' || duo).map((kd) => {
+    const D = window.JustDoDuo, duo = !!(D && D.live());
+    /* serveur pas encore a jour : seulement ce qui marche deja */
+    const all = srvReady();
+    const kinds = all ? KINDS.filter((kd) => kd[0] !== 'duo' || duo)
+      : KINDS.filter((kd) => kd[0] === 'serie' || kd[0] === 'voeu').map((kd) => kd[0] === 'serie' ? ['serie'].concat(KINDS[2].slice(1)) : kd);
+    const rows = kinds.map((kd) => {
       const k = kd[0], tx = L.k[k], on = w[k];
       return '<div class="nt-k' + (on ? '' : ' off') + '" data-k="' + k + '"><div class="nt-kt"><b id="nt-l-' + k + '">' +
         esc(tx[0]) + '</b><small>' + esc(tx[1]) + '</small></div>' +
         (kd[1] ? '<select data-h="' + kd[1] + '" aria-label="' + esc(L.at + tx[0]) + '"' + (on ? '' : ' disabled') + '>' + kd[2].map((h) =>
           '<option value="' + h + '"' + (h === w[kd[1]] ? ' selected' : '') + '>' + h + ' h</option>').join('') + '</select>' : '') +
-        '<button type="button" class="nt-sw" role="switch" aria-checked="' + on + '" aria-labelledby="nt-l-' + k + '"></button></div>';
+        (all || k !== 'serie' ? '<button type="button" class="nt-sw" role="switch" aria-checked="' + on + '" aria-labelledby="nt-l-' + k + '"></button>' : '') + '</div>';
     }).join('');
     return '<div class="st-card nt-card"><div class="st-perf-row"><div>' +
       '<div class="st-title">' + esc(L.title) + '</div>' +
@@ -369,7 +379,7 @@
     box.querySelectorAll('.nt-k select').forEach((x) => {
       x.onchange = () => change((s) => {
         const k = x.dataset.h;
-        if (k === 'h_soir') s.hour = +x.value;
+        if (k === 'h_soir') { s.hour = +x.value; if (!srvReady()) oldHour(s.hour); }
         else if (k === 'h_voeu') s.goal = +x.value;
         else { s.hours = Object.assign({}, s.hours); s.hours[k] = +x.value; }
       });

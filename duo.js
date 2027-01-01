@@ -410,5 +410,5 @@
   window.addEventListener('load', () => setTimeout(() => sync(false), 2500));
   window.addEventListener('online', () => sync(false));
 
-  window.JustDoDuo = { live: live, on: on, boost: boost, homeCardHTML: homeCardHTML, show: show, sync: sync, title: () => T().title };
+  window.JustDoDuo = { live: live, ready: () => !down && !!read().at, on: on, boost: boost, homeCardHTML: homeCardHTML, show: show, sync: sync, title: () => T().title };
 })();

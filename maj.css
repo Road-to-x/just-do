@@ -394,3 +394,84 @@ html.perf-mode .mje * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .mje * { animation: none !important; }
 }
+
+/* ---------- Le duo (v1.12) ----------
+   Une boucle de 8 s : ils courent, se tapent dans la main, l'un tombe,
+   l'autre le releve. Seulement transform et opacity. Sans animation, c'est
+   la tape dans la main qui reste. */
+.maj-list b { color: #f2f3f8; font-weight: 650; }
+.mjd .a { stroke: #eef0ff; }
+.mjd .b { stroke: #b3a2ff; }
+.mjd circle { fill: #0b0b14; }
+.mjd .mjd-way { stroke: rgba(255, 255, 255, .34); stroke-width: 3; }
+.mjd .mjd-wind { stroke: rgba(154, 164, 255, .45); stroke-width: 2; }
+.mjd .on { fill: #ff8a3d; stroke: #ffc46b; stroke-width: 1.6; }
+.mjd .mjd-off path { stroke: #5a5d70; stroke-width: 2; }
+.mjd .mjd-hit { stroke: #ffd479; stroke-width: 2.6; }
+.mjd .mjd-ouch { stroke: #ff6b70; stroke-width: 2.4; }
+.mjd .mjd-pts rect { fill: #ffd479; stroke: none; }
+.mjd-pts text { fill: #1c1204; font: 800 16px system-ui, sans-serif; }
+.mjd-run, .mjd-fall, .mjd-off, .mjd .f2 { opacity: 0; }
+.mjd-run { animation: mjdRun 8s linear infinite; }
+.mjd-clap { animation: mjdClap 8s linear infinite; }
+.mjd-fall { animation: mjdFall 8s linear infinite; }
+.mjd .f1 { animation: mjdStep .36s steps(1) infinite; }
+.mjd .f2 { animation: mjdStep .36s -.18s steps(1) infinite; }
+.mjd .b .f1 { animation-delay: -.1s; }
+.mjd .b .f2 { animation-delay: -.28s; }
+.mjd-bob { animation: mjdBob .18s ease-in-out infinite alternate; }
+.mjd-way { animation: mjdWay .42s linear infinite; }
+.mjd-wind { animation: mjdWind .6s linear infinite; }
+.mjd-hit { transform-origin: 150px 47px; animation: mjdHit 8s ease-out infinite; }
+.mjd-pts { transform-origin: 237px 27px; animation: mjdPts 8s ease-out infinite; }
+.mjd-fl { transform-origin: 150px 32px; animation: mjdFl 8s ease-out infinite; }
+.mjd-beat { transform-origin: 150px 32px; animation: mjdBeat .5s ease-in-out infinite alternate; }
+.mjd-off { animation: mjdOff 8s linear infinite; }
+.mjd-down { animation: mjdDown 8s ease-in-out infinite; }
+.mjd-pull { transform-origin: 118px 139px; animation: mjdPull 8s ease-in-out infinite; }
+.mjd-ouch { transform-origin: 196px 90px; animation: mjdOuch 8s ease-out infinite; }
+@keyframes mjdRun {
+  0%, 25% { opacity: 1; } 25.1%, 45% { opacity: 0; }
+  45.1%, 58% { opacity: 1; } 58.1%, 82% { opacity: 0; } 82.1%, 100% { opacity: 1; }
+}
+@keyframes mjdClap {
+  0%, 25% { opacity: 0; transform: none; }
+  25.1% { opacity: 1; transform: translateY(6px); }
+  30% { opacity: 1; transform: translateY(-9px); }
+  35% { opacity: 1; transform: translateY(-9px); }
+  41%, 45% { opacity: 1; transform: translateY(5px); }
+  45.1%, 100% { opacity: 0; transform: none; }
+}
+@keyframes mjdFall { 0%, 58% { opacity: 0; } 58.1%, 82% { opacity: 1; } 82.1%, 100% { opacity: 0; } }
+@keyframes mjdStep { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes mjdBob { to { transform: translateY(-3px); } }
+@keyframes mjdWay { to { transform: translateX(-50px); } }
+@keyframes mjdWind {
+  0% { opacity: 0; transform: translateX(8px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateX(-16px); }
+}
+@keyframes mjdHit {
+  0%, 29% { opacity: 0; transform: scale(.5); } 30% { opacity: 1; transform: translateY(-9px) scale(.8); }
+  38%, 100% { opacity: 0; transform: translateY(-9px) scale(1.4); }
+}
+@keyframes mjdPts {
+  0%, 29.5% { opacity: 0; transform: scale(.3); } 33% { opacity: 1; transform: scale(1.18); }
+  36%, 54% { opacity: 1; transform: none; } 58%, 100% { opacity: 0; transform: translateY(-8px); }
+}
+@keyframes mjdFl {
+  0%, 29% { opacity: 1; transform: none; } 33% { opacity: 1; transform: scale(1.35); }
+  40%, 58% { opacity: 1; transform: scale(1.12); } 61%, 78% { opacity: 0; transform: scale(.3); }
+  83% { opacity: 1; transform: scale(1.3); } 88%, 100% { opacity: 1; transform: none; }
+}
+@keyframes mjdBeat { to { transform: scale(.93, 1.06); } }
+@keyframes mjdOff { 0%, 59% { opacity: 0; } 62%, 78% { opacity: 1; } 81%, 100% { opacity: 0; } }
+@keyframes mjdDown {
+  0%, 58% { transform: translateY(-16px); } 61% { transform: none; } 63% { transform: translateY(-3px); }
+  65%, 74% { transform: none; } 82%, 100% { transform: translate(-4.2px, -5.9px); }
+}
+@keyframes mjdPull {
+  0%, 74% { transform: none; } 82%, 100% { transform: rotate(-7deg); }
+}
+@keyframes mjdOuch {
+  0%, 60% { opacity: 0; transform: scale(.6); } 62%, 68% { opacity: 1; transform: none; }
+  73%, 100% { opacity: 0; transform: scale(1.2); }
+}
