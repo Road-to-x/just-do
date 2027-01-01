@@ -12,6 +12,8 @@
    compte). Seul le point de depart est garde : a la mise a jour, le
    compteur de jours du badge (justdo-visits) sert de depart pour ne
    faire perdre a personne la serie qu'il voyait.
+   En duo (duo.js) : un jour rate par l'autre compte comme rate pour moi
+   aussi (hits), meme si j'ai agi : un joker, ou la serie tombe.
    Meme serie partout : badge du haut, rangs, classement, bilan.
    ========================================================================== */
 (function () {
@@ -87,7 +89,9 @@
   }
 
   /* ---------- Calcul ---------- */
+  const hits = () => { const d = read('justdo-duo', null); return d && Array.isArray(d.miss) ? d.miss : []; };
   function simulate(act, from, seed) {
+    const hit = new Set(hits());
     const today = day0();
     const tk = key(today);
     let streak = 0, run = 0, jokers = 0, best = 0;
@@ -102,7 +106,7 @@
     }
     for (; d < today; d = addD(d, 1)) {
       const k = key(d);
-      if (act.has(k)) {
+      if (act.has(k) && !hit.has(k)) {
         streak++; run++;
         if (run % JOKER_EVERY === 0 && jokers < JOKER_MAX) jokers++;
         status[k] = 'a';
@@ -130,7 +134,7 @@
   let cache = null, cacheSig = '';
   function sig() {
     return [localStorage.getItem('justdo-data'), localStorage.getItem('justdo-pomo-stats'),
-      localStorage.getItem('justdo-discipline-plan'), localStorage.getItem(K), key(day0())]
+      localStorage.getItem('justdo-discipline-plan'), localStorage.getItem(K), key(day0()), hits().join()]
       .map((x) => (x ? x.length + ':' + x.slice(-40) : '-')).join('|');
   }
 
@@ -190,6 +194,7 @@
       how3: 'Tous les 7 jours actifs d\'affilée, tu gagnes un joker (2 au maximum). Si tu rates un jour, un joker le couvre tout seul : ta série ne tombe pas.',
       how4: 'C\'est la même série partout : ici, dans les rangs et dans le classement.',
       today: 'Aujourd\'hui : validé', todayNo: 'Aujourd\'hui : pas encore d\'action',
+      duo1: 'En duo, un jour raté par l\'un est raté pour les deux.', duoHit: 'Ces 14 derniers jours, ton duo t\'a coûté {n} {d}.', dj: 'jour', djs: 'jours',
       ok: 'OK', legA: 'actif', legJ: 'joker', legX: 'raté'
     },
     en: {
@@ -202,6 +207,7 @@
       how3: 'Every 7 active days in a row, you earn a joker (2 max). Miss a day and a joker covers it automatically: your streak does not fall.',
       how4: 'It is the same streak everywhere: here, in ranks and on the leaderboard.',
       today: 'Today: done', todayNo: 'Today: no action yet',
+      duo1: 'In a duo, a day missed by one is missed for both.', duoHit: 'In the last 14 days, your duo cost you {n} {d}.', dj: 'day', djs: 'days',
       ok: 'OK', legA: 'active', legJ: 'joker', legX: 'missed'
     }
   };
@@ -225,6 +231,10 @@
       '<i class="sr-d s-' + x.st + (x.today ? ' t' : '') + '" title="' +
       esc(x.d.toLocaleDateString(loc, { weekday: 'short', day: 'numeric' })) + '"></i>').join('');
     const jk = [0, 1].map((i) => '<span class="sr-jk' + (i < r.jokers ? ' on' : '') + '">' + SHIELD + '</span>').join('');
+    const last14 = lastDays(14).map((x) => x.key);
+    const nh = hits().filter((k) => last14.indexOf(k) >= 0 && r.act.has(k)).length;
+    const inDuo = !!(window.JustDoDuo && window.JustDoDuo.on());
+    const duoTx = nh ? L.duoHit.replace('{n}', nh).replace('{d}', nh > 1 ? L.djs : L.dj) : '';
     const next = r.jokers >= JOKER_MAX ? L.jokerFull
       : L.jokerNext.replace('{n}', r.toJoker).replace('{d}', r.toJoker > 1 ? L.actN : L.act1);
     dlg.innerHTML = '<div class="dlg-in sr">' +
@@ -234,9 +244,10 @@
       '<div class="sr-strip">' + strip + '</div>' +
       '<div class="sr-leg"><span><i class="sr-d s-a"></i>' + esc(L.legA) + '</span><span><i class="sr-d s-j"></i>' +
       esc(L.legJ) + '</span><span><i class="sr-d s-x"></i>' + esc(L.legX) + '</span></div>' +
-      '<div class="sr-jks"><b>' + esc(L.jokers) + '</b>' + jk + '<span class="sr-next">' + esc(next) + '</span></div>' +
+      '<div class="sr-jks"><b>' + esc(L.jokers) + '</b>' + jk + '<span class="sr-next">' + esc(next) + '</span>' +
+      (duoTx ? '<span class="sr-next sr-duo">' + esc(duoTx) + '</span>' : '') + '</div>' +
       '<div class="sr-how"><b>' + esc(L.how) + '</b><p>' + esc(L.how1) + '</p><p>' + esc(L.how2) +
-      '</p><p>' + esc(L.how3) + '</p><p>' + esc(L.how4) + '</p></div>' +
+      '</p><p>' + esc(L.how3) + '</p>' + (inDuo ? '<p>' + esc(L.duo1) + '</p>' : '') + '<p>' + esc(L.how4) + '</p></div>' +
       '<div class="dlg-actions"><span class="sp"></span><button type="button" class="primary" data-x>' +
       esc(L.ok) + '</button></div></div>';
     dlg.querySelector('[data-x]').onclick = () => dlg.close();
@@ -247,6 +258,7 @@
   const repaint = () => { cache = null; if (window.paintStreak) setTimeout(window.paintStreak, 0); };
   document.addEventListener('justdo:entry', repaint);
   document.addEventListener('justdo:action', repaint);
+  document.addEventListener('justdo:duo', repaint);
   window.addEventListener('storage', repaint);
 
   /* ---------- La fete : premiere action du jour = serie securisee ----------

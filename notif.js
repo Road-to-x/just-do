@@ -5,24 +5,47 @@
    - Android / ordinateur : marche depuis le navigateur.
    - iPhone (iOS 16.4+) : seulement si Just do est ajoute a l'ecran
      d'accueil ; sinon on montre comment faire.
-   Le telephone s'abonne, puis donne au serveur (table push_subs, via les
-   fonctions push_save / push_ping) juste ce qu'il faut pour decider
-   d'un rappel : fuseau horaire, langue, dernier jour actif, serie, heure
-   du rappel. La fonction serveur push-rappels envoie :
-   - le soir (20 h par defaut) : « Ta serie t'attend » si rien n'est fait ;
-   - le dimanche a 19 h : le bilan de la semaine est pret.
+   Chaque type de rappel a son interrupteur (KINDS). Le telephone donne au
+   serveur (table push_subs) juste ce qu'il faut pour decider d'un rappel :
+   fuseau, langue, dernier jour actif, serie, choix, HEURES des prochaines
+   taches et nombre de choses restantes. Jamais un titre de tache ni le texte
+   de l'objectif : ils restent ici (IndexedDB « justdo-sw ») et sw.js les
+   ajoute lui-meme. Serveur : supabase/v1.12-rappels-semaine-duo.sql et la
+   fonction push-rappels.
    ========================================================================== */
 (function () {
   const VAPID = 'BE215cRb0NZS145p-QL2D6YBFbDScLOd-q1BRnwcBm_NCr0VNskkMQ5vKigow9zb2MMB-XTR_X6FonsLuzEbL74';
-  const K = 'justdo-notif';  /* { on, hour, endpoint, lastPing } */
+  const K = 'justdo-notif';  /* { on, endpoint, lastPing, want, hours, wantSent, agSent } */
+  /* type, heure reglable (cle serveur, choix, defaut) */
+  const KINDS = [
+    ['task'],
+    ['next', 'h_next', [12, 13, 14, 15, 16, 17, 18, 19], 17],
+    ['soir', 'h_soir', [18, 19, 20, 21, 22], 20],
+    ['serie'],
+    ['voeu', 'h_voeu', [6, 7, 8, 9, 10, 12, 14, 17, 18, 19, 20, 21], 8],
+    ['quote', 'h_quote', [7, 9, 11, 12, 13, 14, 15, 16], 13],
+    ['duo'],
+    ['timer'],
+    ['bilan']
+  ];
 
   const TX = {
     fr: {
       title: 'Rappels',
-      desc: 'Ton objectif chaque jour, un rappel le soir si ta série est en danger, ton bilan le dimanche et la fin de ton minuteur Pomodoro, même app fermée.',
-      goal: 'Rappel de ton objectif', goalOff: 'Désactivé',
-      on: 'Activés', off: 'Activer', turnOff: 'Désactiver',
-      hour: 'Heure du rappel du soir',
+      desc: 'Tes tâches à l\'heure, ce qu\'il te reste à faire, ta série, un peu de motivation. Même app fermée, et tu gardes seulement ce que tu veux.',
+      descOn: 'Garde ce qui t\'aide, coupe le reste.',
+      on: 'Activés', off: 'Activer', turnOff: 'Tout désactiver', at: 'Heure : ',
+      k: {
+        task: ['Tâches à l\'heure', 'Un rappel au moment prévu dans Planifier.'],
+        next: ['Prochaine chose à faire', 'La suite de ta liste, s\'il reste quelque chose.'],
+        soir: ['Fin de journée', 'Ce qu\'il te reste avant d\'aller dormir.'],
+        serie: ['Série en danger', 'Le soir, seulement si tu n\'as rien fait. Même heure que la fin de journée.'],
+        voeu: ['Ton objectif', 'Pourquoi tu fais tout ça, avec tes mots.'],
+        quote: ['Motivation', 'Une citation ou une phrase par jour.'],
+        duo: ['Duo', 'Quand l\'autre a fini sa journée ou te fait signe.'],
+        timer: ['Minuteur Pomodoro', 'La fin du focus et de la pause.'],
+        bilan: ['Bilan du dimanche', 'Ta semaine en résumé, à 19 h.']
+      },
       denied: 'Les notifications sont bloquées pour Just do. Autorise-les dans les réglages du navigateur, puis réessaie.',
       unsupported: 'Ce navigateur ne gère pas les notifications.',
       insecure: 'Les rappels ne marchent que sur une adresse sécurisée (https), comme la version en ligne de Just do. Sur une adresse de test (http://192.168…), ils ne peuvent pas s\'activer.',
@@ -35,10 +58,20 @@
     },
     en: {
       title: 'Reminders',
-      desc: 'Your goal every day, an evening reminder if your streak is in danger, your recap on Sunday and the end of your Pomodoro timer, even with the app closed.',
-      goal: 'Daily goal reminder', goalOff: 'Off',
-      on: 'On', off: 'Turn on', turnOff: 'Turn off',
-      hour: 'Evening reminder time',
+      desc: 'Your tasks on time, what is left to do, your streak, a bit of motivation. Even with the app closed, and you keep only what you want.',
+      descOn: 'Keep what helps you, turn off the rest.',
+      on: 'On', off: 'Turn on', turnOff: 'Turn everything off', at: 'Time: ',
+      k: {
+        task: ['Tasks on time', 'A reminder at the time set in Plan.'],
+        next: ['Next thing to do', 'What comes next on your list, if anything is left.'],
+        soir: ['End of the day', 'What is left before you go to sleep.'],
+        serie: ['Streak in danger', 'In the evening, only if you did nothing. Same time as the end of the day.'],
+        voeu: ['Your goal', 'Why you do all this, in your own words.'],
+        quote: ['Motivation', 'One quote or line a day.'],
+        duo: ['Duo', 'When your partner finishes their day or nudges you.'],
+        timer: ['Pomodoro timer', 'The end of the focus and of the break.'],
+        bilan: ['Sunday recap', 'Your week in short, at 7 pm.']
+      },
       denied: 'Notifications are blocked for Just do. Allow them in your browser settings, then try again.',
       unsupported: 'This browser does not support notifications.',
       insecure: 'Reminders only work on a secure address (https), like the online version of Just do. On a test address (http://192.168…), they cannot be turned on.',
@@ -112,12 +145,13 @@
   }
   /* apres chaque action (et au lancement) : le serveur sait si la journee
      est deja validee, donc pas de rappel inutile */
-  let pingT = 0;
+  let pingT = 0, prefT = 0, oldSrv = false;   /* oldSrv : SQL v1.12 pas encore lance */
   function ping() {
     const s = read();
     if (!s.on || !s.endpoint) return;
     mirrorVoeu();
-    if (s.goalSent === undefined || s.goalSent !== goalOf(s)) sendGoal();
+    sendPrefs();
+    agendaSoon();
     clearTimeout(pingT);
     pingT = setTimeout(() => {
       const snap = snapshot();
@@ -130,22 +164,69 @@
   }
 
 
-  /* ---------- v1.7.0 : objectif du jour + fin du minuteur ---------- */
-  const GOAL_DEF = 8;                                   /* 8 h par defaut */
-  const GOAL_HOURS = [6, 7, 8, 9, 10, 12, 14, 17, 18, 19, 20, 21];
-  const goalOf = (s) => (s.goal === undefined ? GOAL_DEF : s.goal);   /* null = desactive */
-  function goalOpts() {
-    const L = T(), g = goalOf(read());
-    return '<option value="off"' + (g === null ? ' selected' : '') + '>' + esc(L.goalOff) + '</option>' +
-      GOAL_HOURS.map((h) => '<option value="' + h + '"' + (h === g ? ' selected' : '') + '>' + h + ' h</option>').join('');
+  /* ---------- Les choix : un interrupteur par type, tout allume au depart ---------- */
+  function hourOf(s, kd) {
+    if (kd[1] === 'h_soir') return s.hour || 20;                   /* cle d'avant la v1.12 */
+    if (kd[1] === 'h_voeu' && s.goal > 0) return s.goal;
+    return (s.hours && s.hours[kd[1]]) || kd[3];
   }
-  function sendGoal() {
+  function wantOf(s) {
+    const w = s.want || {};
+    const out = {};
+    KINDS.forEach((kd) => {
+      out[kd[0]] = w[kd[0]] !== undefined ? !!w[kd[0]]
+        : !(kd[0] === 'voeu' && s.goal === null);                  /* deja coupe avant la v1.12 */
+      if (kd[1]) out[kd[1]] = hourOf(s, kd);
+    });
+    return out;
+  }
+  function sendPrefs() {
     const s = read();
     if (!s.on || !s.endpoint) return;
-    const g = goalOf(s);
-    rpc('push_goal', { p_endpoint: s.endpoint, p_hour: g }).then((r) => {
-      if (r.ok) { const c = read(); c.goalSent = g; write(c); }
+    const w = wantOf(s);
+    const u = window.JustDoAuth && window.JustDoAuth.user();
+    const sig = JSON.stringify(w) + (u ? u.id : '');               /* le compte relie le duo */
+    if (oldSrv || sig === s.wantSent) return;
+    rpc('push_prefs', { p_endpoint: s.endpoint, p_want: w }).then((r) => {
+      if (r.ok) { const c = read(); c.wantSent = sig; write(c); return null; }
+      /* serveur pas encore a jour : l'ancien reglage de l'objectif suffit */
+      oldSrv = r.status === 404;
+      return oldSrv ? rpc('push_goal', { p_endpoint: s.endpoint, p_hour: w.voeu ? w.h_voeu : null }) : null;
     }).catch(() => { /* hors ligne : au prochain lancement */ });
+  }
+
+  /* ---------- Taches : les heures au serveur, les titres au telephone ---------- */
+  let agT = 0;
+  function agendaSoon() { clearTimeout(agT); agT = setTimeout(sendAgenda, 1800); }
+  function sendAgenda() {
+    const s = read();
+    if (oldSrv || !s.on || !s.endpoint || !window.JustDoPlan || !window.JustDoPlan.reminders) return;
+    const days = window.JustDoPlan.reminders(3);
+    put('agenda', { lang: lg(), days: days });
+    const at = [], left = {}, now = Date.now();
+    Object.keys(days).forEach((k) => {
+      left[k] = days[k].length;
+      const p = k.split('-');
+      days[k].forEach((x) => {
+        if (x[0] === null) return;
+        const t = new Date(+p[0], p[1] - 1, +p[2], 0, x[0]).getTime();
+        if (t > now && at.indexOf(t) < 0) at.push(t);
+      });
+    });
+    at.sort((a, b) => a - b);
+    /* une heure passee ne change rien pour le serveur : on n'envoie que si
+       le reste bouge */
+    const sig = JSON.stringify([left, at]);
+    const old = s.agSent || '';
+    if (sig === old) return;
+    try {
+      const o = JSON.parse(old);
+      if (JSON.stringify(o[0]) === JSON.stringify(left) &&
+          JSON.stringify(o[1].filter((t) => t > now)) === JSON.stringify(at)) return;
+    } catch (e) { /* premier envoi */ }
+    rpc('push_agenda', { p_endpoint: s.endpoint, p_at: at.slice(0, 60).map((t) => new Date(t).toISOString()), p_left: left })
+      .then((r) => { if (r.ok) { const c = read(); c.agSent = sig; write(c); } })
+      .catch(() => { /* hors ligne */ });
   }
   /* Le texte de l'objectif ne part jamais sur le serveur : on le range ici
      pour que le service worker l'ajoute lui-meme a la notification. */
@@ -153,13 +234,17 @@
     let v = null;
     try { v = JSON.parse(localStorage.getItem('justdo-voeu')); } catch (e) { v = null; }
     const text = v && typeof v.text === 'string' ? v.text.slice(0, 160) : '';
+    put('voeu', { text: text, lang: lg() });
+  }
+  /* rangement lu par sw.js */
+  function put(key, val) {
     if (!window.indexedDB) return;
     const r = indexedDB.open('justdo-sw', 1);
     r.onupgradeneeded = () => { r.result.createObjectStore('kv'); };
     r.onsuccess = () => {
       try {
         const tx = r.result.transaction('kv', 'readwrite');
-        tx.objectStore('kv').put({ text: text, lang: lg() }, 'voeu');
+        tx.objectStore('kv').put(val, key);
         tx.oncomplete = () => r.result.close();
       } catch (e) { r.result.close(); }
     };
@@ -190,8 +275,11 @@
     }).then((reg) => reg.pushManager.getSubscription().then((old) => old ||
       reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(VAPID) })))
       .then((sub) => save(sub, hour).then(() => {
-        write({ on: true, hour: hour, endpoint: sub.endpoint, lastPing: '', goal: GOAL_DEF, goalSent: null });
-        sendGoal();
+        const o = read();
+        write({ on: true, hour: hour, endpoint: sub.endpoint, lastPing: '', want: o.want, hours: o.hours, goal: o.goal });
+        sendPrefs();
+        mirrorVoeu();
+        sendAgenda();
         if (window.jdTrack) window.jdTrack('rappels-actives', true);
         return L.done;
       }));
@@ -199,7 +287,8 @@
 
   function disable() {
     const s = read();
-    write({ on: false, hour: s.hour || 20 });
+    write({ on: false, hour: s.hour || 20, want: s.want, hours: s.hours, goal: s.goal });
+    put('agenda', null);
     const done = s.endpoint ? rpc('push_delete', { p_endpoint: s.endpoint }).catch(() => {}) : Promise.resolve();
     return done.then(() => (supported() ? registration().then((reg) => reg.pushManager.getSubscription())
       .then((sub) => (sub ? sub.unsubscribe() : null)).catch(() => null) : null));
@@ -216,20 +305,26 @@
   function cardHTML() {
     const L = T();
     const s = read();
-    const hour = s.hour || 20;
     const iosBlock = isIOS() && !standalone();
     const insecure = !window.isSecureContext && !iosBlock;
-    const opts = [18, 19, 20, 21, 22].map((h) => '<option value="' + h + '"' + (h === hour ? ' selected' : '') +
-      '>' + h + ' h</option>').join('');
+    const w = wantOf(s);
+    const duo = !!(window.JustDoDuo && window.JustDoDuo.live());
+    const rows = KINDS.filter((kd) => kd[0] !== 'duo' || duo).map((kd) => {
+      const k = kd[0], tx = L.k[k], on = w[k];
+      return '<div class="nt-k' + (on ? '' : ' off') + '" data-k="' + k + '"><div class="nt-kt"><b id="nt-l-' + k + '">' +
+        esc(tx[0]) + '</b><small>' + esc(tx[1]) + '</small></div>' +
+        (kd[1] ? '<select data-h="' + kd[1] + '" aria-label="' + esc(L.at + tx[0]) + '"' + (on ? '' : ' disabled') + '>' + kd[2].map((h) =>
+          '<option value="' + h + '"' + (h === w[kd[1]] ? ' selected' : '') + '>' + h + ' h</option>').join('') + '</select>' : '') +
+        '<button type="button" class="nt-sw" role="switch" aria-checked="' + on + '" aria-labelledby="nt-l-' + k + '"></button></div>';
+    }).join('');
     return '<div class="st-card nt-card"><div class="st-perf-row"><div>' +
       '<div class="st-title">' + esc(L.title) + '</div>' +
-      '<p class="st-desc">' + esc(L.desc) + '</p></div>' +
+      '<p class="st-desc">' + esc(s.on ? L.descOn : L.desc) + '</p></div>' +
       (iosBlock || insecure ? '' : '<button type="button" id="nt-btn" class="' +
         (s.on ? 'st-toggle-btn is-on' : 'primary nt-go') + '">' + esc(s.on ? L.on : L.off) + '</button>') + '</div>' +
       (iosBlock ? '<div class="nt-ios"><b>' + esc(L.iosT) + '</b><p>' + esc(L.iosS) + '</p></div>' : '') +
       (insecure ? '<div class="nt-ios"><p>' + esc(GX[lg()].insecure.intro) + '</p></div>' : '') +
-      (s.on ? '<div class="nt-row"><label>' + esc(L.goal) + ' <select id="nt-goal">' + goalOpts() + '</select></label></div>' : '') +
-      (s.on ? '<div class="nt-row"><label>' + esc(L.hour) + ' <select id="nt-hour">' + opts + '</select></label>' +
+      (s.on ? '<div class="nt-ks">' + rows + '</div><div class="nt-row">' +
         '<button type="button" class="ghost" id="nt-test">' + esc(L.test) + '</button>' +
         '<button type="button" class="ghost" id="nt-off">' + esc(L.turnOff) + '</button></div>' : '') +
       '<p class="nt-msg" hidden></p></div>';
@@ -253,26 +348,32 @@
         }).then((ok) => { if (!ok) btn.disabled = false; });
       };
     }
-    const sel = box.querySelector('#nt-hour');
-    if (sel) {
-      sel.onchange = () => {
-        const h = +sel.value;
-        const s = read();
-        s.hour = h;
-        write(s);
-        registration().then((reg) => reg.pushManager.getSubscription())
-          .then((sub) => (sub ? save(sub, h) : null)).catch(() => say(L.fail));
+    const change = (fn) => {
+      const s = read();
+      fn(s);
+      write(s);
+      clearTimeout(prefT);
+      prefT = setTimeout(sendPrefs, 700);        /* plusieurs reglages d'affilee = un envoi */
+    };
+    box.querySelectorAll('.nt-sw').forEach((b) => {
+      b.onclick = () => {
+        const row = b.closest('.nt-k');
+        const on = b.getAttribute('aria-checked') !== 'true';
+        b.setAttribute('aria-checked', String(on));
+        row.classList.toggle('off', !on);
+        const h = row.querySelector('select');
+        if (h) h.disabled = !on;
+        change((s) => { s.want = Object.assign({}, s.want); s.want[row.dataset.k] = on; });
       };
-    }
-    const gs = box.querySelector('#nt-goal');
-    if (gs) {
-      gs.onchange = () => {
-        const s = read();
-        s.goal = gs.value === 'off' ? null : +gs.value;
-        write(s);
-        sendGoal();
-      };
-    }
+    });
+    box.querySelectorAll('.nt-k select').forEach((x) => {
+      x.onchange = () => change((s) => {
+        const k = x.dataset.h;
+        if (k === 'h_soir') s.hour = +x.value;
+        else if (k === 'h_voeu') s.goal = +x.value;
+        else { s.hours = Object.assign({}, s.hours); s.hours[k] = +x.value; }
+      });
+    });
     const tb = box.querySelector('#nt-test');
     if (tb) tb.onclick = () => { test().catch(() => say(L.fail)); };
     const off = box.querySelector('#nt-off');
@@ -281,6 +382,7 @@
 
   document.addEventListener('justdo:entry', ping);
   document.addEventListener('justdo:action', ping);
+  document.addEventListener('justdo:plan', agendaSoon);
   window.addEventListener('load', () => setTimeout(ping, 5000));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) ping(); });
 
@@ -293,7 +395,7 @@
   const K_LATER = 'justdo-notif-later';
   const GX = {
     fr: {
-      cardT: 'Active les rappels', cardS: 'Ton objectif le matin, un rappel le soir si ta série est en danger, et la fin de ton minuteur. Tu règles tout dans Paramètres.',
+      cardT: 'Active les rappels', cardS: 'Tes tâches à l\'heure, ce qu\'il te reste le soir, et un peu de motivation. Tu gardes seulement ce que tu veux.',
       go: 'Activer', later: 'Plus tard', ok: 'OK', retry: 'C\'est fait, réessayer',
       gT: 'Activer les rappels',
       ios: { intro: 'Sur iPhone, les rappels marchent seulement quand Just do est installé sur ton écran d\'accueil.',
@@ -321,7 +423,7 @@
       copy: 'Copier l\'adresse', copied: 'Adresse copiée'
     },
     en: {
-      cardT: 'Turn on reminders', cardS: 'Your goal in the morning, an evening reminder if your streak is in danger, and the end of your timer. Change it all in Settings.',
+      cardT: 'Turn on reminders', cardS: 'Your tasks on time, what is left in the evening, and a bit of motivation. You keep only what you want.',
       go: 'Turn on', later: 'Later', ok: 'OK', retry: 'Done, try again',
       gT: 'Turn on reminders',
       ios: { intro: 'On iPhone, reminders only work when Just do is installed on your Home Screen.',

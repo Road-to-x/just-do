@@ -115,6 +115,8 @@
       how4: "Musculation / Sport : +45 pts par séance validée.",
       how5: "Série régulière : bonus progressif plafonné " +
         "à x2 maximum.",
+      how6: "Duo : +{n} % sur les points d'un jour où vous avez agi " +
+        "tous les deux.",
       quote: "« Chaque action est un vote pour la personne que tu veux " +
         "devenir. » — James Clear",
       noDrop: "Un rang débloqué est acquis à vie : " +
@@ -148,6 +150,7 @@
       how4: "Workout / Gym: +45 pts per logged session.",
       how5: "Consistency streak: progressive multiplier " +
         "capped at x2 max.",
+      how6: "Duo: +{n}% on the points of a day when you both took action.",
       quote: "\"Every action is a vote for the person you want to " +
         "become.\" — James Clear",
       noDrop: "Once unlocked, a rank is yours forever: " +
@@ -287,6 +290,12 @@
 
     var mult = multOf(streak);
     var base = prodPts + sleepPts + gymPts + pomoPts;
+    var both = duoBoost();
+    var bothDays = Object.keys(both);
+    if (bothDays.length) {
+      var of = dayPoints();
+      bothDays.forEach(function (d) { base += of(d) * boostOf(both, d); });
+    }
     var total = Math.round(base * mult);
 
     /* N'ecrit sur le disque que si le total a change */
@@ -314,16 +323,16 @@
     };
   }
 
-  /* Points de base (sans le multiplicateur de serie) gagnes sur une
-     liste de jours "AAAA-MM-JJ" : memes regles que computeStats */
-  function basePointsOn(days) {
+  /* Points de base (sans le multiplicateur de serie) par jour : memes
+     regles que computeStats. Renvoie une fonction jour -> points. */
+  function dayPoints() {
     var prod = habitMap("prod");
     var sleep = habitMap("sleep");
     var gym = habitMap("gym");
     var pomo = safeParse(K_POMO, {});
     var hist = (pomo && pomo.history) || {};
-    var pts = 0;
-    days.forEach(function (d) {
+    return function (d) {
+      var pts = 0;
       var h = numVal(prod[d]);
       if (h > 0) pts += h * 40;
       var sh = numVal(sleep[d]);
@@ -335,8 +344,22 @@
           (v && typeof v === "object" && (v.cat || v.type || v.value))) {
         pts += 45;
       }
-      pts += (parseInt(hist[d], 10) || 0) * 18;
-    });
+      return pts + (parseInt(hist[d], 10) || 0) * 18;
+    };
+  }
+  /* Duo (duo.js) : { jour: pourcentage en plus }, jours ou les deux ont agi */
+  function duoBoost() {
+    var d = safeParse("justdo-duo", null);
+    return (d && d.both && typeof d.both === "object" && !Array.isArray(d.both)) ? d.both : {};
+  }
+  function boostOf(both, d) { return Math.min(100, Math.max(0, +both[d] || 0)) / 100; }
+
+  /* Points gagnes sur une liste de jours "AAAA-MM-JJ", bonus du duo compris */
+  function basePointsOn(days) {
+    var of = dayPoints();
+    var both = duoBoost();
+    var pts = 0;
+    days.forEach(function (d) { pts += of(d) * (1 + boostOf(both, d)); });
     return Math.round(pts);
   }
 
@@ -733,6 +756,8 @@
       '<li>' + t.how3 + '</li>' +
       '<li>' + t.how4 + '</li>' +
       '<li>' + t.how5 + '</li>' +
+      (window.JustDoDuo && window.JustDoDuo.live()
+        ? '<li>' + t.how6.replace("{n}", window.JustDoDuo.boost()) + '</li>' : '') +
       '</ul>' +
       '<blockquote class="rk-quote">' + t.quote + '</blockquote>' +
       '<p class="rk-note">' + t.noDrop + '</p>' +
@@ -744,7 +769,7 @@
   /* Cles lues par computeStats : si aucune ne change (et que le jour
      ne change pas), le calcul et le rendu de la puce sont inutiles. */
   var SIG_KEYS = [
-    "justdo-data", K_POMO, K_MAX, "justdo-lang"
+    "justdo-data", K_POMO, K_MAX, "justdo-lang", "justdo-duo"
   ];
   var lastSig = null;
   var lastChipColor = "";
@@ -1044,6 +1069,7 @@
       setTimeout(function () { maybeWarnHonesty(d.date, d.tracker); }, 350);
     });
     window.addEventListener("storage", updateTopChip);
+    document.addEventListener("justdo:duo", updateTopChip);
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden) updateTopChip();
     });

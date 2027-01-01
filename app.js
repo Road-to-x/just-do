@@ -612,7 +612,7 @@ let editDate = null, entryVal = 0, entryCat = null, entryCats = [];
 let pulseKey = null, animHeat = false, lastHabit = 'sleep';
 let lastStats = [];   /* chiffres affichés, pour « Exporter mes résultats » */
 
-const APP_VERSION = '1.11.0';
+const APP_VERSION = '1.12.0';
 const KLAST = 'justdo-last-view';
 const TABSEL = '#tabbar [data-go]';
 
@@ -742,7 +742,8 @@ function renderSettings() {
    Toutes les cles justdo-* du telephone dans un fichier JSON, sauf la
    session de connexion (jeton personnel, jamais dans un fichier). */
 const L = (fr, en) => (lang === 'en' ? en : fr);
-const BK_SKIP = ['justdo-auth-session', 'justdo-sync-reload', 'justdo-sync-meta', 'justdo-device'];
+const BK_SKIP = ['justdo-auth-session', 'justdo-sync-reload', 'justdo-sync-meta', 'justdo-device',
+  'justdo-duo', 'justdo-duo-in', 'justdo-lb-week'];
 let bkPending = null;
 
 function backupCardHTML() {

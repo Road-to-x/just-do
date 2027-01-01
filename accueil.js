@@ -435,7 +435,9 @@
 
   function lowHTML(L) {
     const nt = window.JustDoNotif && window.JustDoNotif.homeCardHTML();
-    return bilanBanner(L) + (nt || '');
+    const du = window.JustDoDuo ? window.JustDoDuo.homeCardHTML() : { on: false, html: '' };
+    /* le duo en cours reste visible ; sinon une seule invitation a la fois */
+    return bilanBanner(L) + du.html + (du.on || !du.html ? nt || '' : '');
   }
 
   function bilanBanner(L) {
@@ -767,6 +769,7 @@
     if (!sec.classList.contains('hidden')) paintLive(false);
   }, 80);
   document.addEventListener('justdo:action', onAct);
+  document.addEventListener('justdo:duo', onAct);
   document.addEventListener('justdo:entry', onAct);
   document.addEventListener('justdo:exam', onAct);
 

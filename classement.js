@@ -6,6 +6,10 @@
    sa ligne. Table Supabase "leaderboard" : voir supabase/classement.sql
    (lecture publique, ecriture de sa propre ligne seulement, controles
    cote serveur).
+   Trois onglets : la semaine (remise a zero le dimanche a minuit, points sans
+   bonus de serie, table lb_week), le total, et le duo (duo.js) pendant un
+   evenement. Tant que le serveur ne connait pas la semaine (404), seul le
+   total s'affiche, comme avant.
    ========================================================================== */
 (function () {
   const KP = 'justdo-lb-posted';
@@ -57,7 +61,16 @@
       keptMe: 'Ton rang est acquis à vie. Tes points, eux, baissent quand la série s\'arrête.',
       more: '{n} pts de plus que toi', less: '{n} pts de moins que toi',
       same: 'Autant de points que toi',
-      seen: 'Rang mis à jour ', close: 'Fermer'
+      seen: 'Rang mis à jour ', close: 'Fermer',
+      tWeek: 'Semaine', tAll: 'Total',
+      wTag: 'Tout le monde repart de zéro.', wReset: 'Remise à zéro dans {t}', dd: 'j', hh: 'h', mm: 'min',
+      wMine: 'pts cette semaine', wDays: 'Jours actifs : {n} sur 7. Le bonus de série ne compte pas ici : un nouveau a les mêmes chances.',
+      wWould: 'Avec ça, tu serais {n}.', wNext: 'Encore {n} pts pour passer devant {p}.', wFirst: 'Tu es en tête. Ça se garde jusqu\'à dimanche minuit.',
+      wZero: 'Note une habitude ou fais un pomodoro : tes premiers points te placent.',
+      wJoin: 'Participer', wOn: 'Mis à jour tout seul, chaque semaine.', wLeave: 'Ne plus participer',
+      wAskT: 'Participer au classement de la semaine ?', wAsk: 'Ton pseudo, ton rang et tes points de la semaine seront visibles par tous. Ils se mettent à jour tout seuls, et tu arrêtes quand tu veux.',
+      wEmpty: 'La semaine commence. La première place est libre.', wLast: 'Semaine dernière : ',
+      ord: (n) => (n === 1 ? 'à la 1re place' : 'à la ' + n + 'e place')
     },
     en: {
       title: 'Leaderboard', players: 'players', player: 'player',
@@ -103,7 +116,16 @@
       keptMe: 'Your rank is kept for life. Points go down when the streak ends.',
       more: '{n} pts more than you', less: '{n} pts less than you',
       same: 'Same points as you',
-      seen: 'Rank updated ', close: 'Close'
+      seen: 'Rank updated ', close: 'Close',
+      tWeek: 'Week', tAll: 'All time',
+      wTag: 'Everyone starts from zero.', wReset: 'Resets in {t}', dd: 'd', hh: 'h', mm: 'min',
+      wMine: 'pts this week', wDays: 'Active days: {n} of 7. The streak bonus does not count here: newcomers have the same chances.',
+      wWould: 'That would put you {n}.', wNext: '{n} more pts to pass {p}.', wFirst: 'You are in the lead. Hold it until Sunday midnight.',
+      wZero: 'Log a habit or do a pomodoro: your first points put you on the board.',
+      wJoin: 'Join', wOn: 'Updated by itself, every week.', wLeave: 'Stop taking part',
+      wAskT: 'Join the weekly leaderboard?', wAsk: 'Your username, your rank and your points of the week will be visible to everyone. They update by themselves, and you can stop whenever you want.',
+      wEmpty: 'The week is starting. First place is free.', wLast: 'Last week: ',
+      ord: (n) => 'in ' + n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th') + ' place'
     }
   };
   const lg = () => (localStorage.getItem('justdo-lang') === 'en' ? 'en' : 'fr');
@@ -236,8 +258,160 @@
     });
   }
 
+  /* ---------- La semaine ---------- */
+  const KW = 'justdo-lb-week';     /* { on, week, pts, days, at } */
+  const wRead = () => { try { return JSON.parse(localStorage.getItem(KW)) || {}; } catch (e) { return {}; } };
+  const wWrite = (v) => { try { localStorage.setItem(KW, JSON.stringify(v)); } catch (e) { /* plein */ } };
+  const p2 = (n) => String(n).padStart(2, '0');
+  /* les 7 jours, du lundi au dimanche, a l'heure de la personne */
+  function weekKeys() {
+    const d = new Date();
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    const out = [];
+    for (let i = 0; i < 7; i++) {
+      out.push(d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()));
+      d.setDate(d.getDate() + 1);
+    }
+    return out;
+  }
+  function myWeek() {
+    const k = weekKeys(), now = (new Date().getDay() + 6) % 7;
+    let act = new Set();
+    try { act = window.JustDoSerie.active(); } catch (e) { /* ignore */ }
+    const on = k.map((d, i) => i <= now && act.has(d));
+    return { week: k[0], now: now, on: on, days: on.filter(Boolean).length,
+      pts: window.rangsWeekPoints ? Math.min(20000, window.rangsWeekPoints(k.slice(0, now + 1))) : 0 };
+  }
+  const rpc = (fn, body) => api('rpc/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  function weekPost() {
+    const w = myWeek(), st = window.rangsStats ? window.rangsStats() : { rankId: 0 };
+    return rpc('lb_week_post', { p_week: w.week, p_points: w.pts, p_days: w.days, p_rank: st.rankId | 0,
+      p_doubts: window.rangsDoubts ? Math.min(999, window.rangsDoubts()) : 0 }).then((r) => {
+      if (!r.ok) { const e = new Error('srv ' + r.status); e.status = r.status; throw e; }
+      wWrite({ on: true, week: w.week, pts: w.pts, days: w.days, at: Date.now() });
+    });
+  }
+  /* inscrit : les points suivent tout seuls, sans requete inutile */
+  let weekT = 0;
+  const weekStale = () => {
+    const c = wRead();
+    if (!c.on || !me()) return false;
+    const w = myWeek();
+    return c.week !== w.week ? w.pts > 0 : (c.pts !== w.pts || c.days !== w.days);
+  };
+  function weekSoon(ms) {
+    clearTimeout(weekT);
+    if (!wRead().on) return;
+    const wait = Math.max(ms, 120000 - (Date.now() - (wRead().at || 0)));
+    weekT = setTimeout(() => { if (weekStale()) weekPost().catch(() => {}); }, wait);
+  }
+  document.addEventListener('justdo:action', () => weekSoon(15000));
+  document.addEventListener('justdo:entry', () => weekSoon(15000));
+  document.addEventListener('justdo:duo', () => weekSoon(15000));
+  window.addEventListener('load', () => setTimeout(() => weekSoon(0), 6000));
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && weekStale()) { clearTimeout(weekT); weekPost().catch(() => {}); }
+  });
+
+  let view = 'week';               /* 'week' | 'all' | 'duo' */
+  let weekOff = false;             /* le serveur ne connait pas la semaine */
+  let wk = { status: 'idle', data: null };
+  function loadWeek() {
+    wk.status = 'loading';
+    render();
+    const before = weekStale() ? weekPost().catch(() => {}) : Promise.resolve();
+    before.then(() => Promise.all([rpc('lb_week_board', { p_week: weekKeys()[0] }), loadOwners()])).then((a) => {
+      if (a[0].status === 404) { weekOff = true; if (view === 'week') { view = 'all'; refresh(); } return null; }
+      if (!a[0].ok) throw new Error('srv ' + a[0].status);
+      return a[0].json().then((d) => {
+        if (!d || !Array.isArray(d.rows)) { weekOff = true; if (view === 'week') { view = 'all'; refresh(); } return; }
+        d.owners = a[1];
+        /* deja inscrit depuis un autre appareil */
+        if (d.mine && !wRead().on) wWrite({ on: true, week: weekKeys()[0], pts: d.mine.points, days: d.mine.days, at: Date.now() });
+        wk = { status: 'ok', data: d };
+        render();
+      });
+    }).catch(() => { wk = { status: 'error', data: null }; render(); });
+  }
+  function leftTx() {
+    const L = T(), e = new Date();
+    e.setHours(24, 0, 0, 0);
+    e.setDate(e.getDate() + (7 - ((new Date().getDay() + 6) % 7) - 1));
+    const m = Math.max(1, Math.round((e - Date.now()) / 60000)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60);
+    return L.wReset.replace('{t}', d ? d + ' ' + L.dd + (h ? ' ' + h + ' ' + L.hh : '') : h ? h + ' ' + L.hh + (m % 60 ? ' ' + m % 60 + ' ' + L.mm : '') : m + ' ' + L.mm);
+  }
+  function weekRow(x, mine, ow) {
+    const L = T(), rk = rankOf(x.rank_id);
+    return '<li class="lb-row' + (mine ? ' me' : '') + (x.pos <= 3 ? ' m' + x.pos : '') + '" style="--rc:' + rk.color + ';--i:' + Math.min(x.pos, 12) + '">' +
+      '<span class="lb-pos">' + x.pos + '</span><span class="lb-who flat"><b><span class="lb-name">' + esc(x.pseudo) + '</span>' +
+      (ow && ow.ids.indexOf(x.user_id) >= 0 ? '<span class="lb-owner">Owner</span>' : '') + (mine ? ' <small>(' + esc(L.you) + ')</small>' : '') +
+      '</b><span class="lb-rk"><i></i>' + esc(rk.name) + '</span></span><span class="lb-st"><span class="lb-fl">' + (x.points | 0) + ' pts</span><small>' +
+      (x.days | 0) + ' / 7 ' + esc(L.days) + '</small></span>' +
+      (ow && ow.me && !mine ? '<button type="button" class="lb-kick" data-lb="wkick" data-id="' + esc(x.user_id) + '" data-name="' + esc(x.pseudo) +
+        '" aria-label="' + esc(L.kick) + ' : ' + esc(x.pseudo) + '">' + TRASH + '</button>' : '') + '</li>';
+  }
+  function weekHTML() {
+    const L = T(), u = me(), w = myWeek(), d = wk.data, inn = !!(u && wRead().on);
+    const mine = d && d.mine, rows = d ? d.rows : [];
+    let tx = '';
+    if (!w.pts) tx = L.wZero;
+    else if (mine && mine.pos === 1) tx = L.wFirst;
+    else if (mine) {
+      const up = rows.find((x) => x.pos === mine.pos - 1);
+      if (up) tx = L.wNext.replace('{n}', Math.max(1, up.points - mine.points + 1)).replace('{p}', up.pseudo);
+    } else if (d && (rows.length < 50 || rows[rows.length - 1].points < w.pts)) {
+      tx = L.wWould.replace('{n}', L.ord(rows.filter((x) => x.points >= w.pts).length + 1));
+    }
+    const card = '<div class="wk-me"><div class="wk-t"><b>' + w.pts + ' <small>' + esc(L.wMine) + '</small></b>' +
+      (mine ? '<span class="wk-p">#' + mine.pos + '</span>' : '') + '</div><div class="wk-d" aria-hidden="true">' +
+      w.on.map((x, i) => '<i class="' + (x ? 'on' : '') + (i === w.now ? ' now' : '') + '"></i>').join('') + '</div>' +
+      (tx ? '<p class="wk-s"><b>' + esc(tx) + '</b></p>' : '') + '<p class="wk-s">' + esc(L.wDays.replace('{n}', w.days)) + '</p>' +
+      (inn ? '<p class="wk-s">' + esc(L.wOn) + '</p>' : '<button type="button" class="primary" data-lb="wjoin">' + esc(L.wJoin) + '</button>') + '</div>';
+    let body = '';
+    if (wk.status === 'error') body = '<p class="lb-note">' + esc(L.err) + ' <button type="button" class="lb-link" data-lb="wreload">' + esc(L.retry) + '</button></p>';
+    else if (!d) body = '<p class="lb-note">' + esc(L.loading) + '</p>';
+    else if (!rows.length) body = '<p class="lb-note">' + esc(L.wEmpty) + '</p>';
+    else {
+      body = '<ol class="lb-list">' + rows.map((x) => weekRow(x, u && x.user_id === u.id, d.owners)).join('') + '</ol>';
+      if (mine && mine.pos > rows.length) body += '<ol class="lb-list lb-mine"><li class="lb-gap" aria-hidden="true">⋯</li>' + weekRow(mine, true, d.owners) + '</ol>';
+    }
+    const last = d && d.last && d.last.length ? '<p class="wk-last">' + esc(L.wLast) + d.last.map((x, i) =>
+      '<b>' + (i + 1) + '.</b> ' + esc(x.pseudo) + ' (' + (x.points | 0) + ')').join(' · ') + '</p>' : '';
+    return '<section class="lb"><div class="lb-head"><p class="lb-tag">' + esc(L.wTag) + '</p></div><p class="lb-when wk-r">' + esc(leftTx() +
+      (d ? ' · ' + d.total + ' ' + (d.total > 1 ? L.players : L.player) : '')) + '</p>' + card +
+      (state.msg ? '<p class="lb-msg">' + esc(state.msg) + '</p>' : '') + body + last +
+      (inn ? '<button type="button" class="lb-rm wk-out" data-lb="wleave">' + esc(L.wLeave) + '</button>' : '') + '</section>';
+  }
+  function openWeek() {
+    const L = T();
+    if (gate(L.wJoin)) return;
+    const dlg = dialog();
+    dlg.innerHTML = '<div class="dlg-in"><div class="dlg-head"><h3>' + esc(L.wAskT) + '</h3></div><p class="lb-p">' + esc(L.wAsk) +
+      '</p><p class="lb-honest">' + esc(L.honest) + '</p><p class="lb-err" hidden></p><div class="dlg-actions"><button type="button" class="ghost" data-x>' +
+      esc(L.cancel) + '</button><span class="sp"></span><button type="button" class="primary" data-go>' + esc(L.wJoin) + '</button></div></div>';
+    const go = dlg.querySelector('[data-go]'), err = dlg.querySelector('.lb-err');
+    dlg.querySelector('[data-x]').onclick = () => dlg.close();
+    go.onclick = () => {
+      go.disabled = true;
+      weekPost().then(() => { dlg.close(); if (window.JustDoFx) window.JustDoFx.win(); loadWeek(); }).catch((e) => {
+        go.disabled = false;
+        err.textContent = e && e.code === 'expired' ? L.expired : e && e.status === 409 ? L.taken : e && e.status === 400 ? L.noPseudo : L.fail;
+        err.hidden = false;
+      });
+    };
+    dlg.showModal();
+  }
+  function leaveWeek() {
+    const c = wRead();
+    wWrite({});
+    clearTimeout(weekT);
+    rpc('lb_week_leave').then((r) => { if (!r.ok) throw new Error('srv'); loadWeek(); })
+      .catch(() => { wWrite(c); state.msg = T().rmFail; render(); setTimeout(() => { state.msg = ''; render(); }, 4000); });
+  }
+
   /* ---------- Rendu ---------- */
-  let slot = null;
+  let root = null, slot = null;
   let state = { status: 'idle', data: null, msg: '' };
 
   const FLAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 ' +
@@ -267,8 +441,23 @@
         esc(L.kick) + ' : ' + esc(x.pseudo) + '">' + TRASH + '</button>' : '') + '</li>';
   }
 
+  function tabsHTML() {
+    const L = T(), duo = !!(window.JustDoDuo && window.JustDoDuo.live());
+    const t = [].concat(weekOff ? [] : [['week', L.tWeek]], [['all', L.tAll]], duo ? [['duo', window.JustDoDuo.title()]] : []);
+    return t.length < 2 ? '' : t.map((x) => '<button type="button" data-lb="tab" data-v="' + x[0] + '" class="' + (view === x[0] ? 'on' : '') +
+      '" aria-pressed="' + (view === x[0]) + '">' + esc(x[1]) + '</button>').join('');
+  }
+  function paintTabs() {
+    if (!root) return;
+    const sw = root.querySelector('.lb-sw'), h = tabsHTML();
+    if (sw.__h !== h) { sw.__h = h; sw.innerHTML = h; }
+    sw.hidden = !h;
+  }
   function render() {
     if (!slot || !document.body.contains(slot)) return;
+    paintTabs();
+    if (view === 'duo') return;                       /* duo.js dessine son onglet */
+    if (view === 'week') { slot.innerHTML = weekHTML(); return; }
     const L = T();
     const u = me();
     let posted = parseInt(localStorage.getItem(KP) || '0', 10) || 0;
@@ -333,44 +522,38 @@
     return dlg;
   }
 
+  /* compte et pseudo obligatoires : renvoie true si une fenetre l'explique */
+  function gate(title) {
+    const L = T();
+    const u = me();
+    const ok = u && String(u.pseudo || '').trim().length >= 2;
+    if (ok) return false;
+    const dlg = dialog();
+    /* le nom du classement est celui du compte : sans pseudo, on renvoie
+       vers le compte (le serveur relit de toute facon le profil) */
+    dlg.innerHTML = '<div class="dlg-in"><div class="dlg-head"><h3>' + esc(u ? title : L.needAcc) +
+      '</h3></div><p class="lb-p">' + esc(u ? L.noPseudo : L.needAccBody) + '</p>' +
+      '<div class="dlg-actions"><button type="button" class="ghost" data-x>' +
+      esc(L.cancel) + '</button><span class="sp"></span><button type="button" ' +
+      'class="primary" data-acc>' + esc(u ? L.setPseudo : L.openAcc) + '</button></div></div>';
+    dlg.querySelector('[data-x]').onclick = () => dlg.close();
+    dlg.querySelector('[data-acc]').onclick = () => {
+      dlg.close();
+      if (window.justdoOpenAccount) window.justdoOpenAccount();
+    };
+    dlg.showModal();
+    return true;
+  }
+
   function openPost() {
     const L = T();
+    if (gate(L.post)) return;
     const dlg = dialog();
     const u = me();
-    if (!u) {
-      dlg.innerHTML = '<div class="dlg-in"><div class="dlg-head"><h3>' + esc(L.needAcc) +
-        '</h3></div><p class="lb-p">' + esc(L.needAccBody) + '</p>' +
-        '<div class="dlg-actions"><button type="button" class="ghost" data-x>' +
-        esc(L.cancel) + '</button><span class="sp"></span><button type="button" ' +
-        'class="primary" data-acc>' + esc(L.openAcc) + '</button></div></div>';
-      dlg.querySelector('[data-x]').onclick = () => dlg.close();
-      dlg.querySelector('[data-acc]').onclick = () => {
-        dlg.close();
-        if (window.justdoOpenAccount) window.justdoOpenAccount();
-      };
-      dlg.showModal();
-      return;
-    }
     const st = window.rangsStats ? window.rangsStats() : { rankId: 0, points: 0, streak: 0 };
     const rk = rankOf(st.rankId);
     const posted = !!localStorage.getItem(KP);
     const pseudo = String(u.pseudo || '').trim().replace(/\s+/g, ' ').slice(0, 24);
-    /* le nom du classement est celui du compte : sans pseudo, on renvoie
-       vers le compte (le serveur relit de toute facon le profil) */
-    if (pseudo.length < 2) {
-      dlg.innerHTML = '<div class="dlg-in"><div class="dlg-head"><h3>' + esc(L.post) +
-        '</h3></div><p class="lb-p">' + esc(L.noPseudo) + '</p>' +
-        '<div class="dlg-actions"><button type="button" class="ghost" data-x>' +
-        esc(L.cancel) + '</button><span class="sp"></span><button type="button" ' +
-        'class="primary" data-acc>' + esc(L.setPseudo) + '</button></div></div>';
-      dlg.querySelector('[data-x]').onclick = () => dlg.close();
-      dlg.querySelector('[data-acc]').onclick = () => {
-        dlg.close();
-        if (window.justdoOpenAccount) window.justdoOpenAccount();
-      };
-      dlg.showModal();
-      return;
-    }
     dlg.innerHTML = '<div class="dlg-in lb-dlg">' +
       '<div class="lb-card" style="--rc:' + rk.color + '">' +
       '<div class="lb-card-art">' + (window.rangsArt ? window.rangsArt(rk.id, rk.color) : '') +
@@ -435,7 +618,7 @@
     dlg.showModal();
   }
 
-  function openKick(id, name) {
+  function openKick(id, name, week) {
     const L = T();
     const dlg = dialog();
     const tp = (k) => L[k].replace('{p}', name);
@@ -449,10 +632,10 @@
     dlg.querySelector('[data-x]').onclick = () => dlg.close();
     go.onclick = () => {
       go.disabled = true;
-      kickRank(id).then(() => {
+      (week ? rpc('lb_week_kick', { p_user: id }).then((r) => { if (!r.ok) throw new Error('srv ' + r.status); }) : kickRank(id)).then(() => {
         dlg.close();
         state.msg = tp('kickOk');
-        refresh();
+        if (week) loadWeek(); else refresh();
         setTimeout(() => { state.msg = ''; render(); }, 4000);
       }).catch((e) => {
         go.disabled = false;
@@ -517,21 +700,47 @@
     else if (a === 'reload') refresh();
     else if (a === 'remove') openRemove();
     else if (a === 'kick') openKick(b.getAttribute('data-id'), b.getAttribute('data-name'));
+    else if (a === 'wkick') openKick(b.getAttribute('data-id'), b.getAttribute('data-name'), true);
+    else if (a === 'wjoin') openWeek();
+    else if (a === 'wleave') leaveWeek();
+    else if (a === 'wreload') loadWeek();
+    else if (a === 'tab') go(b.getAttribute('data-v'));
   }
+  function go(v) {
+    view = v;
+    if (view === 'duo' && !(window.JustDoDuo && window.JustDoDuo.live())) view = 'week';
+    if (view === 'week' && weekOff) view = 'all';
+    /* chaque onglet a sa boite neuve : duo.js garde la sienne en memoire */
+    const n = document.createElement('div');
+    slot.replaceWith(n);
+    slot = n;
+    paintTabs();
+    if (view === 'duo') window.JustDoDuo.show(slot);
+    else if (view === 'week') loadWeek();
+    else refresh();
+  }
+  document.addEventListener('justdo:duo', () => {
+    if (!root || !root.offsetParent) return;
+    if (view === 'duo' && !window.JustDoDuo.live()) go('week');
+    else paintTabs();
+  });
 
   /* Page a part : #board-view (menu lateral + accueil) */
   let bound = false;
   function show() {
     const el = document.getElementById('board-view');
     if (!el) return;
-    slot = el;
     if (!bound) {
+      el.innerHTML = '<div class="focus-sw lb-sw"></div><div></div>';
+      root = el;
+      slot = el.lastChild;
       el.addEventListener('click', onClick);
       bound = true;
     }
-    if (state.data) render();
-    refresh();
+    go(view);
   }
+  /* ouvrir un onglet precis (accueil, duo) */
+  window.JustDoBoard = { open: (v) => { view = v; window.setView('board'); } };
   window.EXTRA_VIEWS = window.EXTRA_VIEWS || {};
   window.EXTRA_VIEWS.board = {
     el: '#board-view',

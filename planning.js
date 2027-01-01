@@ -460,6 +460,7 @@
         window.JustDoAuth.pushCloud();
       }
     } catch (e) { /* stockage plein ou bloque */ }
+    document.dispatchEvent(new CustomEvent('justdo:plan'));   /* rappels (notif.js) */
   }
 
   /* rangement fait par l'app (tache reportee, seance replacee) : ecrit sans
@@ -4284,6 +4285,25 @@
       (D.agenda[k] || (D.agenda[k] = [])).push(x);
       save();
       return k + '|' + x.id;
+    },
+    /* Rappels (notif.js) : ce qui reste a faire sur n jours,
+       { 'AAAA-MM-JJ': [[minute ou null, titre, essentiel]] } */
+    reminders: function (n) {
+      const out = {};
+      for (let i = 0; i < n; i++) {
+        const d = addD(day0(), i);
+        const k = dkey(d);
+        const a = (D.agenda[k] || []).filter((x) => !x.done && !x.struck)
+          .map((x) => [x.start == null ? null : x.start, x.title, x.top ? 1 : 0]);
+        if (D.mode !== 'list' && hasRoutine()) {
+          slotsOn(d).forEach((s) => {
+            const u = unitsOf(s);
+            if (u.length && !u.every((y) => isDone(k, y))) a.push([s.start, s.title || typeLabel(s.type), 0]);
+          });
+        }
+        if (a.length) out[k] = a.slice(0, 40);
+      }
+      return out;
     },
     /* resume de la liste du jour (accueil, mode Liste) */
     list: function () {
