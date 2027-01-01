@@ -316,6 +316,10 @@
 
   let view = 'week';               /* 'week' | 'all' | 'duo' */
   let weekOff = false;             /* le serveur ne connait pas la semaine */
+  /* l'onglet Semaine n'apparait qu'une fois la reponse du serveur connue :
+     sinon il s'affiche un instant puis disparait */
+  let wantWeek = false;            /* ouvert avant la reponse : Semaine des qu'elle arrive */
+  const hasWeek = () => !weekOff && !!(window.JustDoDuo && window.JustDoDuo.ready());
   let wk = { status: 'idle', data: null };
   function loadWeek() {
     wk.status = 'loading';
@@ -443,7 +447,7 @@
 
   function tabsHTML() {
     const L = T(), duo = !!(window.JustDoDuo && window.JustDoDuo.live());
-    const t = [].concat(weekOff ? [] : [['week', L.tWeek]], [['all', L.tAll]], duo ? [['duo', window.JustDoDuo.title()]] : []);
+    const t = [].concat(hasWeek() ? [['week', L.tWeek]] : [], [['all', L.tAll]], duo ? [['duo', window.JustDoDuo.title()]] : []);
     return t.length < 2 ? '' : t.map((x) => '<button type="button" data-lb="tab" data-v="' + x[0] + '" class="' + (view === x[0] ? 'on' : '') +
       '" aria-pressed="' + (view === x[0]) + '">' + esc(x[1]) + '</button>').join('');
   }
@@ -709,7 +713,8 @@
   function go(v) {
     view = v;
     if (view === 'duo' && !(window.JustDoDuo && window.JustDoDuo.live())) view = 'week';
-    if (view === 'week' && weekOff) view = 'all';
+    wantWeek = view === 'week' && !hasWeek();
+    if (wantWeek) { view = 'all'; if (window.JustDoDuo) window.JustDoDuo.sync(false); }
     /* chaque onglet a sa boite neuve : duo.js garde la sienne en memoire */
     const n = document.createElement('div');
     slot.replaceWith(n);
@@ -721,7 +726,8 @@
   }
   document.addEventListener('justdo:duo', () => {
     if (!root || !root.offsetParent) return;
-    if (view === 'duo' && !window.JustDoDuo.live()) go('week');
+    if (wantWeek && hasWeek()) go('week');
+    else if (view === 'duo' && !window.JustDoDuo.live()) go('week');
     else paintTabs();
   });
 

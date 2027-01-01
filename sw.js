@@ -3,7 +3,7 @@
    Réseau d'abord : on demande toujours le fichier au serveur,
    la copie du cache ne sert que hors ligne.
    ==================================================================== */
-const CACHE_NAME = 'justdo-cache-v1.12.0';
+const CACHE_NAME = 'justdo-cache-v1.12.0-r1';
 const ASSETS = [
   './',
   './index.html',
@@ -102,7 +102,10 @@ self.addEventListener('fetch', e => {
         }
         return res;
       })
-      .catch(() => caches.match(req, { ignoreSearch: true }))
+      /* certains hebergeurs redirigent /index.html vers / : le navigateur
+         refuse une page redirigee gardee en cache, on la recopie */
+      .catch(() => caches.match(req, { ignoreSearch: true }).then(hit => (hit && hit.redirected
+        ? new Response(hit.body, { status: hit.status, headers: hit.headers }) : hit)))
   );
 });
 
